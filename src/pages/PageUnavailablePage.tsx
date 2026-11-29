@@ -20,21 +20,21 @@ export const PageUnavailablePage: React.FC<PageUnavailablePageProps> = ({
       <div className="max-w-xl mx-auto py-8 sm:py-14 text-center">
         {/* Animated Village Resting Emblem */}
         <div className="relative inline-block mb-6">
-          <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-gradient-to-b from-[#FFE082] via-[#FFA000] to-[#E65100] border-3 border-[#5D2B03] shadow-[0_6px_0_#3E1B02,inset_0_2px_0_rgba(255,255,255,0.7)] flex items-center justify-center mx-auto">
-            <Moon className="w-10 h-10 sm:w-12 sm:h-12 text-white drop-shadow-[0_2px_0_#7F2A00]" />
+          <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-[#EBE0CB] border border-[rgba(74,50,34,0.18)] flex items-center justify-center text-[#A34A1A] mx-auto shadow-xs">
+            <Moon className="w-8 h-8 sm:w-10 sm:h-10" />
           </div>
         </div>
 
         {/* Title */}
-        <div className="game-wood-pill inline-block px-4 py-1 text-xs font-bold uppercase tracking-wider mb-3">
-          Notice &bull; Village Gate
+        <div className="text-xs font-semibold uppercase tracking-wider text-[#A34A1A] mb-3">
+          Notice · Village Gate
         </div>
 
-        <h1 className="font-display text-2xl sm:text-4xl text-[#381E0A] mb-3">
+        <h1 className="font-display font-serif text-2xl sm:text-4xl text-[#2B1D13] mb-3">
           {pageTitle} is Currently Resting
         </h1>
 
-        <p className="text-sm sm:text-base text-[#5C3210] font-semibold leading-relaxed mb-8 max-w-md mx-auto">
+        <p className="text-sm sm:text-base text-[#6B5645] font-normal leading-relaxed mb-8 max-w-md mx-auto">
           This creative sector has been temporarily paused for maintenance and curation by studio administrators. All other active sectors remain open and welcoming.
         </p>
 
@@ -42,13 +42,13 @@ export const PageUnavailablePage: React.FC<PageUnavailablePageProps> = ({
         <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
           <Link
             to="/#directory"
-            className="game-btn-blue text-sm sm:text-base font-display !py-3 !px-6 flex items-center justify-center cursor-pointer w-full sm:w-auto"
+            className="px-6 py-3 rounded-xl bg-[#4A3222] text-[#F4ECDD] text-sm sm:text-base font-semibold hover:bg-[#381E0A] transition-colors flex items-center justify-center cursor-pointer w-full sm:w-auto"
           >
             <span>Return to Village Directory</span>
           </Link>
           <Link
             to="/"
-            className="game-btn-wood text-sm sm:text-base font-display !py-3 !px-6 flex items-center justify-center cursor-pointer w-full sm:w-auto"
+            className="px-6 py-3 rounded-xl bg-[#FBF6EA] border border-[rgba(74,50,34,0.18)] hover:bg-[#F4ECDD] text-[#2B1D13] text-sm sm:text-base font-semibold transition-colors flex items-center justify-center cursor-pointer w-full sm:w-auto"
           >
             <span>Village Homepage</span>
           </Link>

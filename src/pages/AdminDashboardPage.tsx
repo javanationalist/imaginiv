@@ -320,7 +320,7 @@ export const AdminDashboardPage: React.FC = () => {
   );
 
   return (
-    <div className="h-screen w-screen flex flex-col overflow-hidden bg-[#FAF3E6] text-[#381E0A] relative">
+    <div className="w-full flex-1 flex flex-col overflow-x-clip bg-[#FAF3E6] text-[#381E0A] relative">
       <ForestBackdrop />
 
       {/* Floating Status Toast */}

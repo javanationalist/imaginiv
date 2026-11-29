@@ -12,7 +12,6 @@ import {
   X
 } from 'lucide-react';
 import { Header } from '../components/common/Header';
-import { Footer } from '../components/common/Footer';
 import { BentoDirectoryCard, BentoCardData } from '../components/ui/BentoDirectoryCard';
 import { ForestBackdrop } from '../components/common/VillageArtwork';
 import { BannerSection } from '../components/ui/BannerSection';
@@ -355,7 +354,7 @@ export const LandingPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col relative overflow-x-hidden bg-[#F6EAD2] pt-14 sm:pt-16" style={{ backgroundColor: '#F6EAD2' }}>
+    <div className="flex-1 flex flex-col relative overflow-x-hidden bg-[#F6EAD2] pt-14 sm:pt-16" style={{ backgroundColor: '#F6EAD2' }}>
       {/* Cartoon Forest Living Environment Backdrop */}
       <ForestBackdrop bgColor="#F6EAD2" />
 
@@ -394,7 +393,7 @@ export const LandingPage: React.FC = () => {
             - Real-time search bar
             - 7 Destination Bento Cards
         */}
-        <section id="directory" ref={directorySectionRef} className="pt-4 pb-20 scroll-mt-20">
+        <section id="directory" ref={directorySectionRef} className="pt-4 pb-12 scroll-mt-20">
           <div className="w-full relative">
             {/* Top Plank Banner */}
             <div className="game-wood-plank mx-auto max-w-sm sm:max-w-md py-2.5 px-6 text-center relative z-20 shadow-[0_5px_0_#2B1302] mb-6">
@@ -492,9 +491,6 @@ export const LandingPage: React.FC = () => {
           </div>
         </section>
       </main>
-
-      {/* 4. FOOTER (id="footer") */}
-      <Footer />
     </div>
   );
 };

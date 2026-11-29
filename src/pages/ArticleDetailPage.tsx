@@ -116,27 +116,27 @@ export const ArticleDetailPage: React.FC = () => {
     );
   }
 
-  // 2. NOT FOUND BEHAVIOR (Friendly Stylized Wood Panel)
+  // 2. NOT FOUND BEHAVIOR
   if (!article) {
     return (
-      <ArticleShell className="px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-        <div className="py-12 sm:py-16 text-center max-w-xl mx-auto space-y-4">
-          <div className="w-16 h-16 rounded-2xl bg-gradient-to-b from-[#FFF5E0] to-[#EADBBD] border-2 border-[#542E10] flex items-center justify-center text-[#8B5226] mx-auto shadow-md">
-            <AlertCircle className="w-8 h-8 text-[#C62828]" />
+      <ArticleShell className="px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+        <div className="py-12 sm:py-16 text-center max-w-xl mx-auto space-y-4 bg-[#FBF6EA] p-8 rounded-2xl border border-[rgba(74,50,34,0.18)]">
+          <div className="w-14 h-14 rounded-xl bg-[#EBE0CB] border border-[rgba(74,50,34,0.18)] flex items-center justify-center text-[#A34A1A] mx-auto">
+            <AlertCircle className="w-7 h-7" />
           </div>
 
-          <h2 className="font-display text-2xl sm:text-3xl text-[#381E0A]">
+          <h2 className="font-display font-serif text-2xl sm:text-3xl text-[#2B1D13]">
             Article Not Found
           </h2>
 
-          <p className="text-sm sm:text-base text-[#5C3210] font-semibold leading-relaxed">
-            The article manuscript with slug <code className="px-2 py-0.5 rounded bg-[#F2E5CE] text-[#8C5226] font-mono">{slug}</code> could not be located in our editorial archives, or it may currently be resting as an unpublished draft.
+          <p className="text-sm text-[#6B5645] font-normal leading-relaxed">
+            The article manuscript with slug <code className="px-1.5 py-0.5 rounded bg-[#EBE0CB] text-[#2B1D13] font-mono text-xs">{slug}</code> could not be located in our editorial archives, or it may currently be resting as an unpublished draft.
           </p>
 
           <div className="pt-4">
             <Link
               to="/article"
-              className="game-btn-blue text-sm font-display tracking-wide inline-flex items-center justify-center px-6 py-3 cursor-pointer"
+              className="inline-flex items-center justify-center px-5 py-2.5 rounded-lg bg-[#4A3222] text-[#F4ECDD] text-sm font-semibold hover:bg-[#381E0A] transition-colors cursor-pointer"
             >
               <span>Back to All Articles</span>
             </Link>
@@ -154,110 +154,110 @@ export const ArticleDetailPage: React.FC = () => {
 
       <div className="max-w-4xl xl:max-w-5xl mx-auto w-full">
         {/* Top Back Navigation Bar */}
-      <div className="flex items-center justify-between gap-2 sm:gap-4 pb-4 sm:pb-6 border-b-2 border-[#D6BC90] mb-6 sm:mb-8 w-full">
-        <Link
-          to="/article"
-          className="game-btn-wood text-xs sm:text-sm !py-2 !px-3 sm:!px-4 inline-flex items-center justify-center shrink-0 cursor-pointer shadow-sm"
-        >
-          <span>Back to Articles</span>
-        </Link>
-
-        <div className="flex items-center gap-2 shrink-0">
-          {!article.is_published && (
-            <span className="hidden sm:inline-block text-xs font-bold text-[#C62828] bg-[#FFEBEE] px-2.5 py-1 rounded-full border border-[#FFCDD2]">
-              Draft Mode
-            </span>
-          )}
-
-          <button
-            type="button"
-            onClick={handleCopyLink}
-            className="game-btn-wood text-xs sm:text-sm !py-2 !px-3 sm:!px-3.5 inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
-            title="Copy article URL"
-          >
-            {copied ? (
-              <>
-                <Check className="w-3.5 h-3.5 text-[#52BE1A]" />
-                <span className="text-[#2A7513] font-bold">Link Copied!</span>
-              </>
-            ) : (
-              <>
-                <Share2 className="w-3.5 h-3.5" />
-                <span>Share</span>
-              </>
-            )}
-          </button>
-        </div>
-      </div>
-
-      {/* Main Article Document */}
-      <article
-        id="article-manuscript"
-        className="max-w-4xl mx-auto"
-      >
-        <div className="space-y-3 mb-6">
-          <h1 className="font-display text-2xl sm:text-4xl lg:text-5xl text-[#381E0A] leading-tight">
-            {article.title}
-          </h1>
-
-          {/* Author & Date Bar */}
-          <div className="flex flex-wrap items-center gap-4 text-xs sm:text-sm text-[#7C471E] font-bold pt-2 border-t border-[#D6BC90]/60">
-            <div className="flex items-center gap-2">
-              <div className="w-6 h-6 rounded-full bg-[#2F8FE0] text-white flex items-center justify-center font-black text-xs shadow-xs">
-                <User className="w-3.5 h-3.5 stroke-[2.5]" />
-              </div>
-              <span className="text-[#381E0A]">{article.author || 'Imaginiv'}</span>
-            </div>
-
-            <span className="text-[#D6BC90]">&bull;</span>
-
-            <div className="flex items-center gap-1.5">
-              <Calendar className="w-4 h-4 text-[#A05C25]" />
-              <span>{formatDate(article.published_at || article.created_at)}</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Lead Excerpt Banner (if present) */}
-        {article.excerpt && (
-          <div className="p-4 sm:p-6 rounded-2xl bg-gradient-to-r from-[#FFF8EC] to-[#FCEECC] border-2 border-[#D6BC90] shadow-inner mb-8">
-            <p className="text-base sm:text-lg font-display text-[#5C3210] italic leading-relaxed">
-              &ldquo;{article.excerpt}&rdquo;
-            </p>
-          </div>
-        )}
-
-        {/* Hero Cover Image */}
-        {article.cover_image_url && (
-          <div className="mb-10 rounded-2xl sm:rounded-3xl overflow-hidden border-3 sm:border-4 border-[#542E10] shadow-[0_8px_0_#2B1302,0_16px_32px_rgba(0,0,0,0.25)] relative">
-            <img
-              src={article.cover_image_url}
-              alt={article.title}
-              className="w-full max-h-[500px] object-cover object-center"
-            />
-          </div>
-        )}
-
-        {/* Rendered Article Markdown Content */}
-        <div className="w-full">
-          <MarkdownContent content={article.content} />
-        </div>
-
-        {/* Article Footer & Return CTA */}
-        <div className="mt-12 pt-6 border-t-2 border-[#D6BC90] flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="text-xs text-[#7C471E] font-bold">
-            Imaginiv Editorial &bull; {article.slug}
-          </div>
-
+        <div className="flex items-center justify-between gap-3 pb-4 sm:pb-5 border-b border-[rgba(74,50,34,0.18)] mb-6 sm:mb-8 w-full">
           <Link
             to="/article"
-            className="game-btn-blue text-sm font-display tracking-wide inline-flex items-center justify-center px-6 py-2.5 cursor-pointer shadow-md"
+            className="px-3.5 py-2 rounded-lg bg-[#FBF6EA] border border-[rgba(74,50,34,0.18)] hover:bg-[#F4ECDD] text-[#2B1D13] text-xs sm:text-sm font-semibold inline-flex items-center justify-center shrink-0 transition-colors"
           >
-            <span>Back to All Articles</span>
+            <span>Back to Articles</span>
           </Link>
+
+          <div className="flex items-center gap-2 shrink-0">
+            {!article.is_published && (
+              <span className="hidden sm:inline-block text-xs font-semibold text-[#A34A1A] bg-[#EBE0CB] px-2.5 py-1 rounded border border-[rgba(74,50,34,0.18)]">
+                Draft Mode
+              </span>
+            )}
+
+            <button
+              type="button"
+              onClick={handleCopyLink}
+              className="px-3.5 py-2 rounded-lg bg-[#FBF6EA] border border-[rgba(74,50,34,0.18)] hover:bg-[#F4ECDD] text-[#2B1D13] text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 shrink-0 transition-colors cursor-pointer"
+              title="Copy article URL"
+            >
+              {copied ? (
+                <>
+                  <Check className="w-3.5 h-3.5 text-[#4F6B2F]" />
+                  <span className="text-[#4F6B2F] font-semibold">Link Copied!</span>
+                </>
+              ) : (
+                <>
+                  <Share2 className="w-3.5 h-3.5 text-[#6B5645]" />
+                  <span>Share</span>
+                </>
+              )}
+            </button>
+          </div>
         </div>
-      </article>
-    </div>
+
+        {/* Main Article Document */}
+        <article
+          id="article-manuscript"
+          className="max-w-4xl mx-auto"
+        >
+          <div className="space-y-3 mb-6">
+            <h1 className="font-display font-serif text-3xl sm:text-4xl lg:text-5xl text-[#2B1D13] leading-tight tracking-tight">
+              {article.title}
+            </h1>
+
+            {/* Author & Date Bar */}
+            <div className="flex flex-wrap items-center gap-x-2 text-xs sm:text-sm text-[#6B5645] font-semibold pt-2 border-t border-[rgba(74,50,34,0.12)]">
+              <div className="flex items-center gap-2">
+                <div className="w-6 h-6 rounded-full bg-[#EBE0CB] text-[#4A3222] flex items-center justify-center font-bold text-xs">
+                  <User className="w-3.5 h-3.5 stroke-[2.2]" />
+                </div>
+                <span className="text-[#2B1D13]">{article.author || 'Imaginiv'}</span>
+              </div>
+
+              <span aria-hidden="true" className="opacity-40">·</span>
+
+              <div className="flex items-center gap-1.5">
+                <Calendar className="w-3.5 h-3.5 text-[#6B5645]" />
+                <span>{formatDate(article.published_at || article.created_at)}</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Lead Excerpt Banner (if present) */}
+          {article.excerpt && (
+            <div className="p-4 sm:p-6 rounded-xl bg-[#FBF6EA] border-l-2 border-[#4A3222] border-t border-r border-b border-[rgba(74,50,34,0.14)] mb-8">
+              <p className="text-base sm:text-lg font-serif italic text-[#2B1D13] leading-relaxed">
+                &ldquo;{article.excerpt}&rdquo;
+              </p>
+            </div>
+          )}
+
+          {/* Hero Cover Image */}
+          {article.cover_image_url && (
+            <div className="mb-10 rounded-2xl overflow-hidden border border-[rgba(74,50,34,0.18)] shadow-[0_6px_18px_rgba(43,29,19,0.08)] bg-[#2A1608]">
+              <img
+                src={article.cover_image_url}
+                alt={article.title}
+                className="w-full max-h-[500px] object-cover object-center"
+              />
+            </div>
+          )}
+
+          {/* Rendered Article Markdown Content */}
+          <div className="w-full">
+            <MarkdownContent content={article.content} />
+          </div>
+
+          {/* Article Footer & Return CTA */}
+          <div className="mt-12 pt-6 border-t border-[rgba(74,50,34,0.18)] flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="text-xs text-[#6B5645] font-semibold">
+              Imaginiv Editorial · {article.slug}
+            </div>
+
+            <Link
+              to="/article"
+              className="px-5 py-2.5 rounded-lg bg-[#4A3222] text-[#F4ECDD] text-sm font-semibold hover:bg-[#381E0A] transition-colors cursor-pointer"
+            >
+              <span>Back to All Articles</span>
+            </Link>
+          </div>
+        </article>
+      </div>
   </ArticleShell>
 );
 };

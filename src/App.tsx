@@ -12,6 +12,7 @@ import { ThemeProvider } from './context/ThemeContext';
 import { PageVisibilityProvider } from './context/PageVisibilityContext';
 import { PageVisibilityGuard } from './components/common/PageVisibilityGuard';
 import { PageTransition } from './components/common/PageTransition';
+import { GameFooter } from './components/common/GameFooter';
 
 // Pages
 import { LandingPage } from './pages/LandingPage';
@@ -24,6 +25,7 @@ import { InclusivityPage } from './pages/InclusivityPage';
 import { AboutPage } from './pages/AboutPage';
 import { ArticleListPage } from './pages/ArticleListPage';
 import { ArticleDetailPage } from './pages/ArticleDetailPage';
+import { LegalPage } from './pages/LegalPage';
 import { LoginPage } from './pages/LoginPage';
 import { AdminDashboardPage } from './pages/AdminDashboardPage';
 import { NotFoundPage } from './pages/NotFoundPage';
@@ -152,6 +154,32 @@ function AnimatedRoutes() {
           }
         />
 
+        {/* Legal Pages */}
+        <Route
+          path="/privacy"
+          element={
+            <PageTransition key={location.pathname}>
+              <LegalPage type="privacy" />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/terms"
+          element={
+            <PageTransition key={location.pathname}>
+              <LegalPage type="terms" />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/cookies"
+          element={
+            <PageTransition key={location.pathname}>
+              <LegalPage type="cookies" />
+            </PageTransition>
+          }
+        />
+
         {/* Authentication Gateway */}
         <Route
           path="/login"
@@ -214,7 +242,14 @@ export default function App() {
             {/* Scroll position reset on every route transition */}
             <ScrollToTop />
 
-            <AnimatedRoutes />
+            <div className="min-h-screen flex flex-col">
+              <div className="flex-1 flex flex-col">
+                <AnimatedRoutes />
+              </div>
+
+              {/* Global Wooden Game Footer rendered at the bottom of App */}
+              <GameFooter />
+            </div>
 
             {/* Global Back-To-Top Button rendered on all pages */}
             <BackToTopButton />

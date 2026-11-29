@@ -33,34 +33,35 @@ export const Modal: React.FC<ModalProps> = ({ isOpen, onClose, title, children }
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150">
-      <div 
-        className="w-full max-w-xl game-wood-frame overflow-visible animate-in zoom-in-95 duration-200 relative"
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 editorial-modal-backdrop animate-in fade-in duration-150"
+      onClick={onClose}
+    >
+      <div
+        className="w-full max-w-xl bg-[#FCF9F3] border border-[#DFD2BD] rounded-2xl shadow-[0_24px_60px_rgba(20,11,5,0.32)] overflow-hidden animate-in zoom-in-95 duration-200 relative"
         role="dialog"
         aria-modal="true"
+        aria-label={title}
+        onClick={(e) => e.stopPropagation()}
       >
-        {/* Top-Right Circular Wood Close Button (Iconic Game Pop-Up Close 'X') */}
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close dialog"
-          className="absolute -top-4 -right-4 game-wood-circle-btn z-30 text-white"
-        >
-          <X className="w-6 h-6" strokeWidth={3} />
-        </button>
-
-        {/* Top Wood Header Plaque Banner */}
-        <div className="game-wood-plank -mt-6 mx-auto max-w-md py-2.5 px-6 text-center shadow-[0_5px_0_#2B1302]">
-          <h3 className="game-text-title text-xl sm:text-2xl uppercase tracking-wider line-clamp-1">
+        {/* Clean Editorial Dialog Header */}
+        <div className="px-6 py-4 bg-[#FAF6EE] border-b border-[#DFD2BD] flex items-center justify-between gap-4">
+          <h3 className="font-display text-lg sm:text-xl font-medium text-[#1F130A] line-clamp-1">
             {title}
           </h3>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close dialog"
+            className="w-8 h-8 rounded-full border border-[#DFD2BD] bg-white hover:bg-[#F0E7D6] text-[#593E28] hover:text-[#1F130A] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+          >
+            <X className="w-4 h-4" strokeWidth={2} />
+          </button>
         </div>
 
-        {/* Parchment Body Canvas */}
-        <div className="p-4 sm:p-6">
-          <div className="game-parchment p-5 sm:p-6 max-h-[75vh] overflow-y-auto text-[#381E0A]">
-            {children}
-          </div>
+        {/* Dialog Body */}
+        <div className="p-5 sm:p-6 max-h-[75vh] overflow-y-auto text-[#1F130A]">
+          {children}
         </div>
       </div>
     </div>

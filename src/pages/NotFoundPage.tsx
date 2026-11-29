@@ -10,7 +10,7 @@ import { ForestBackdrop } from '../components/common/VillageArtwork';
 
 export const NotFoundPage: React.FC = () => {
   return (
-    <div className="min-h-screen flex items-center justify-center relative overflow-x-hidden px-4 py-12">
+    <div className="flex-1 flex items-center justify-center relative overflow-x-hidden px-4 py-12">
       <ForestBackdrop />
 
       <div className="w-full max-w-lg relative z-10 text-center">

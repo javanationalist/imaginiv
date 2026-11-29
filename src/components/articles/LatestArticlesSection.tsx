@@ -82,33 +82,33 @@ const EditorialMetaLine: React.FC<EditorialMetaLineProps> = ({ article, defaultK
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-bold text-[#7C471E] mb-2 min-w-0">
+    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold text-[#6B5645] mb-2 min-w-0">
       {kicker && (
-        <span className="uppercase tracking-wider text-[11px] font-extrabold text-[#9E4312] shrink-0">
+        <span className="uppercase tracking-wider text-[11px] font-bold text-[#A34A1A] shrink-0">
           {kicker}
         </span>
       )}
 
       {kicker && (formattedDate || author) && (
-        <span aria-hidden="true" className="text-[#B89364] select-none">
+        <span aria-hidden="true" className="opacity-40 select-none">
           ·
         </span>
       )}
 
       {formattedDate && (
-        <time dateTime={rawDate || undefined} className="text-[#6B492B] shrink-0">
+        <time dateTime={rawDate || undefined} className="text-[#6B5645] shrink-0">
           {formattedDate}
         </time>
       )}
 
       {formattedDate && author && (
-        <span aria-hidden="true" className="text-[#B89364] select-none">
+        <span aria-hidden="true" className="opacity-40 select-none">
           ·
         </span>
       )}
 
       {author && (
-        <span className="text-[#8C5226] truncate max-w-[200px] sm:max-w-[260px]" title={author}>
+        <span className="text-[#6B5645] truncate max-w-[200px] sm:max-w-[260px]" title={author}>
           {author}
         </span>
       )}
@@ -131,10 +131,10 @@ const FeaturedStoryCard: React.FC<FeaturedStoryCardProps> = ({ article, solo = f
 
   if (solo) {
     return (
-      <article className="article-card group rounded-2xl bg-[#FFFDF8] border-2 border-[#D6BC90] hover:border-[#8B5226] shadow-[0_4px_14px_rgba(56,30,10,0.08)] overflow-hidden">
+      <article className="article-card group rounded-2xl bg-[#FBF6EA] border border-[rgba(74,50,34,0.18)] hover:shadow-[0_6px_18px_rgba(43,29,19,0.10)] transition-all duration-200 overflow-hidden">
         <Link
           to={articleHref}
-          className="grid grid-cols-1 lg:grid-cols-12 h-full focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#2F8FE0] focus-visible:ring-inset rounded-2xl"
+          className="grid grid-cols-1 lg:grid-cols-12 h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2B1D13] focus-visible:ring-inset rounded-2xl"
         >
           <div className="lg:col-span-7">
             <ArticleCover
@@ -148,19 +148,19 @@ const FeaturedStoryCard: React.FC<FeaturedStoryCardProps> = ({ article, solo = f
           <div className="lg:col-span-5 p-5 sm:p-7 lg:p-9 flex flex-col justify-center">
             <EditorialMetaLine article={article} defaultKicker="Featured Story" />
 
-            <h3 className="font-display text-xl sm:text-2xl lg:text-3xl text-[#381E0A] group-hover:text-[#146FBF] transition-colors leading-[1.2] text-balance mb-3">
+            <h3 className="font-display font-serif text-xl sm:text-2xl lg:text-3xl text-[#2B1D13] group-hover:text-[#A34A1A] transition-colors leading-[1.2] text-balance mb-3">
               {article.title}
             </h3>
 
             {excerpt && (
-              <p className="text-sm sm:text-base text-[#5C3210] font-medium leading-relaxed line-clamp-4 mb-5">
+              <p className="text-sm sm:text-base text-[#6B5645] font-normal leading-relaxed line-clamp-4 mb-5">
                 {excerpt}
               </p>
             )}
 
-            <div className="mt-auto pt-1 inline-flex items-center gap-2 text-sm font-display text-[#146FBF] group-hover:text-[#093764] transition-colors">
+            <div className="mt-auto pt-1 inline-flex items-center gap-2 text-sm font-semibold text-[#A34A1A] group-hover:text-[#7A2E0B] transition-colors">
               <span>Read Full Story</span>
-              <ArrowRight className="w-4 h-4 stroke-[2.5] transition-transform duration-200 group-hover:translate-x-1" />
+              <ArrowRight className="w-4 h-4 stroke-[2.2] transition-transform duration-200 group-hover:translate-x-1" />
             </div>
           </div>
         </Link>
@@ -169,10 +169,10 @@ const FeaturedStoryCard: React.FC<FeaturedStoryCardProps> = ({ article, solo = f
   }
 
   return (
-    <article className="article-card group w-full h-full rounded-2xl bg-[#FFFDF8] border-2 border-[#D6BC90] hover:border-[#8B5226] shadow-[0_4px_14px_rgba(56,30,10,0.08)] overflow-hidden flex flex-col">
+    <article className="article-card group w-full h-full rounded-2xl bg-[#FBF6EA] border border-[rgba(74,50,34,0.18)] hover:shadow-[0_6px_18px_rgba(43,29,19,0.10)] transition-all duration-200 overflow-hidden flex flex-col">
       <Link
         to={articleHref}
-        className="flex flex-col h-full focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#2F8FE0] focus-visible:ring-inset rounded-2xl"
+        className="flex flex-col h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2B1D13] focus-visible:ring-inset rounded-2xl"
       >
         <ArticleCover
           imageUrl={article.cover_image_url}
@@ -185,20 +185,20 @@ const FeaturedStoryCard: React.FC<FeaturedStoryCardProps> = ({ article, solo = f
           <div>
             <EditorialMetaLine article={article} defaultKicker="Featured Story" />
 
-            <h3 className="font-display text-xl sm:text-2xl lg:text-[1.85rem] text-[#381E0A] group-hover:text-[#146FBF] transition-colors leading-[1.2] text-balance line-clamp-3 mb-2.5">
+            <h3 className="font-display font-serif text-xl sm:text-2xl lg:text-[1.85rem] text-[#2B1D13] group-hover:text-[#A34A1A] transition-colors leading-[1.2] text-balance line-clamp-3 mb-2.5">
               {article.title}
             </h3>
 
             {excerpt && (
-              <p className="text-sm sm:text-[15px] text-[#5C3210] font-medium leading-relaxed line-clamp-3 mb-4">
+              <p className="text-sm sm:text-[15px] text-[#6B5645] font-normal leading-relaxed line-clamp-3 mb-4">
                 {excerpt}
               </p>
             )}
           </div>
 
-          <div className="pt-1 inline-flex items-center gap-2 text-sm font-display text-[#146FBF] group-hover:text-[#093764] transition-colors">
+          <div className="pt-1 inline-flex items-center gap-2 text-sm font-semibold text-[#A34A1A] group-hover:text-[#7A2E0B] transition-colors">
             <span>Read Full Story</span>
-            <ArrowRight className="w-4 h-4 stroke-[2.5] transition-transform duration-200 group-hover:translate-x-1" />
+            <ArrowRight className="w-4 h-4 stroke-[2.2] transition-transform duration-200 group-hover:translate-x-1" />
           </div>
         </div>
       </Link>
@@ -226,11 +226,11 @@ const SecondaryStoryCard: React.FC<SecondaryStoryCardProps> = ({
   if (variant === 'wide') {
     return (
       <article
-        className={`article-card group rounded-2xl bg-[#FFFDF8] border-2 border-[#D6BC90] hover:border-[#8B5226] shadow-[0_4px_14px_rgba(56,30,10,0.08)] overflow-hidden ${className}`}
+        className={`article-card group rounded-2xl bg-[#FBF6EA] border border-[rgba(74,50,34,0.18)] hover:shadow-[0_6px_18px_rgba(43,29,19,0.10)] transition-all duration-200 overflow-hidden ${className}`}
       >
         <Link
           to={articleHref}
-          className="grid grid-cols-1 md:grid-cols-12 h-full focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#2F8FE0] focus-visible:ring-inset rounded-2xl"
+          className="grid grid-cols-1 md:grid-cols-12 h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2B1D13] focus-visible:ring-inset rounded-2xl"
         >
           <div className="md:col-span-5">
             <ArticleCover
@@ -243,19 +243,19 @@ const SecondaryStoryCard: React.FC<SecondaryStoryCardProps> = ({
           <div className="md:col-span-7 p-5 sm:p-6 flex flex-col justify-center">
             <EditorialMetaLine article={article} />
 
-            <h3 className="font-display text-lg sm:text-xl lg:text-2xl text-[#381E0A] group-hover:text-[#146FBF] transition-colors leading-snug line-clamp-2 mb-2">
+            <h3 className="font-display font-serif text-lg sm:text-xl lg:text-2xl text-[#2B1D13] group-hover:text-[#A34A1A] transition-colors leading-snug line-clamp-2 mb-2">
               {article.title}
             </h3>
 
             {excerpt && (
-              <p className="text-xs sm:text-sm text-[#5C3210] font-medium leading-relaxed line-clamp-3 mb-4">
+              <p className="text-xs sm:text-sm text-[#6B5645] font-normal leading-relaxed line-clamp-3 mb-4">
                 {excerpt}
               </p>
             )}
 
-            <div className="mt-auto inline-flex items-center gap-1.5 text-xs sm:text-sm font-display text-[#146FBF] group-hover:text-[#093764] transition-colors">
+            <div className="mt-auto inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#A34A1A] group-hover:text-[#7A2E0B] transition-colors">
               <span>Read Article</span>
-              <ArrowRight className="w-4 h-4 stroke-[2.5] transition-transform duration-200 group-hover:translate-x-1" />
+              <ArrowRight className="w-4 h-4 stroke-[2.2] transition-transform duration-200 group-hover:translate-x-1" />
             </div>
           </div>
         </Link>
@@ -272,11 +272,11 @@ const SecondaryStoryCard: React.FC<SecondaryStoryCardProps> = ({
 
   return (
     <article
-      className={`article-card group w-full h-full rounded-2xl bg-[#FFFDF8] border-2 border-[#D6BC90] hover:border-[#8B5226] shadow-[0_4px_14px_rgba(56,30,10,0.08)] overflow-hidden flex flex-col ${className}`}
+      className={`article-card group w-full h-full rounded-2xl bg-[#FBF6EA] border border-[rgba(74,50,34,0.18)] hover:shadow-[0_6px_18px_rgba(43,29,19,0.10)] transition-all duration-200 overflow-hidden flex flex-col ${className}`}
     >
       <Link
         to={articleHref}
-        className="flex flex-col h-full focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#2F8FE0] focus-visible:ring-inset rounded-2xl"
+        className="flex flex-col h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2B1D13] focus-visible:ring-inset rounded-2xl"
       >
         <ArticleCover
           imageUrl={article.cover_image_url}
@@ -289,7 +289,7 @@ const SecondaryStoryCard: React.FC<SecondaryStoryCardProps> = ({
             <EditorialMetaLine article={article} />
 
             <h3
-              className={`font-display text-[#381E0A] group-hover:text-[#146FBF] transition-colors leading-snug line-clamp-2 mb-1.5 ${
+              className={`font-display font-serif text-[#2B1D13] group-hover:text-[#A34A1A] transition-colors leading-snug line-clamp-2 mb-1.5 ${
                 variant === 'tall' ? 'text-xl sm:text-2xl mb-2.5' : 'text-lg sm:text-[1.2rem]'
               }`}
             >
@@ -298,7 +298,7 @@ const SecondaryStoryCard: React.FC<SecondaryStoryCardProps> = ({
 
             {excerpt && (
               <p
-                className={`text-xs sm:text-sm text-[#5C3210] font-medium leading-relaxed mb-3 ${
+                className={`text-xs sm:text-sm text-[#6B5645] font-normal leading-relaxed mb-3 ${
                   variant === 'tall' ? 'line-clamp-3 mb-4' : 'line-clamp-2'
                 }`}
               >
@@ -307,9 +307,9 @@ const SecondaryStoryCard: React.FC<SecondaryStoryCardProps> = ({
             )}
           </div>
 
-          <div className="pt-0.5 inline-flex items-center gap-1.5 text-xs sm:text-sm font-display text-[#146FBF] group-hover:text-[#093764] transition-colors">
+          <div className="pt-0.5 inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#A34A1A] group-hover:text-[#7A2E0B] transition-colors">
             <span>Read Article</span>
-            <ArrowRight className="w-4 h-4 stroke-[2.5] transition-transform duration-200 group-hover:translate-x-1" />
+            <ArrowRight className="w-4 h-4 stroke-[2.2] transition-transform duration-200 group-hover:translate-x-1" />
           </div>
         </div>
       </Link>
@@ -424,25 +424,25 @@ export const LatestArticlesSection: React.FC<LatestArticlesSectionProps> = ({
       className="pt-6 sm:pt-8 pb-8 sm:pb-12"
     >
       {/* Editorial Section Masthead */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 sm:pb-5 mb-6 border-b-2 border-[#D6BC90]">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 sm:pb-5 mb-6 border-b border-[rgba(74,50,34,0.18)]">
         <div>
           <h2
             id="latest-articles-heading"
-            className="font-display text-2xl sm:text-3xl lg:text-[2.1rem] text-[#381E0A] tracking-wide leading-tight"
+            className="font-display font-serif text-2xl sm:text-3xl lg:text-[2.1rem] text-[#2B1D13] tracking-normal leading-tight"
           >
             Latest Articles
           </h2>
-          <p className="text-sm sm:text-base text-[#6B492B] font-semibold mt-1">
+          <p className="text-sm sm:text-base text-[#6B5645] font-normal mt-1">
             Stories, ideas, and perspectives from Imaginiv.
           </p>
         </div>
 
         <Link
           to="/article"
-          className="game-btn-wood text-xs sm:text-sm !min-h-[42px] !py-2 !px-4 sm:!px-5 inline-flex items-center gap-2 self-start sm:self-auto shrink-0"
+          className="px-4 py-2 rounded-lg bg-[#FBF6EA] border border-[rgba(74,50,34,0.18)] hover:bg-[#F4ECDD] text-[#2B1D13] text-xs sm:text-sm font-semibold inline-flex items-center gap-2 self-start sm:self-auto shrink-0 transition-colors"
         >
           <span>View All Articles</span>
-          <ArrowRight className="w-4 h-4 stroke-[2.5]" />
+          <ArrowRight className="w-4 h-4 stroke-[2.2]" />
         </Link>
       </div>
 
@@ -452,31 +452,31 @@ export const LatestArticlesSection: React.FC<LatestArticlesSectionProps> = ({
       ) : errorMessage ? (
         <div
           role="alert"
-          className="rounded-2xl bg-[#FFFDF8] border-2 border-[#D6BC90] p-6 sm:p-8 text-center max-w-2xl mx-auto"
+          className="rounded-2xl bg-[#FBF6EA] border border-[rgba(74,50,34,0.18)] p-6 sm:p-8 text-center max-w-2xl mx-auto"
         >
-          <Newspaper className="w-9 h-9 text-[#9E5F2A] mx-auto mb-2.5 opacity-80" />
-          <h3 className="font-display text-lg sm:text-xl text-[#381E0A] mb-1">
+          <Newspaper className="w-9 h-9 text-[#6B5645] mx-auto mb-2.5 opacity-80" />
+          <h3 className="font-display font-serif text-lg sm:text-xl text-[#2B1D13] mb-1">
             Unable to Load Latest Articles
           </h3>
-          <p className="text-xs sm:text-sm text-[#6B492B] font-semibold mb-4">
+          <p className="text-xs sm:text-sm text-[#6B5645] font-normal mb-4">
             We couldn&apos;t reach the editorial archive right now. You can retry or browse the full publications page.
           </p>
           <button
             type="button"
             onClick={() => loadArticles(true)}
-            className="game-btn-wood text-xs sm:text-sm !min-h-[40px] !py-2 !px-5 inline-flex items-center gap-2"
+            className="px-4 py-2 rounded-lg bg-[#4A3222] text-[#F4ECDD] text-xs sm:text-sm font-semibold hover:bg-[#381E0A] inline-flex items-center gap-2 transition-colors cursor-pointer"
           >
             <RefreshCw className="w-4 h-4" />
             <span>Try Again</span>
           </button>
         </div>
       ) : !featuredArticle ? (
-        <div className="rounded-2xl bg-[#FFFDF8]/90 border-2 border-[#D6BC90] p-6 sm:p-8 text-center">
-          <BookOpen className="w-9 h-9 text-[#9E5F2A] mx-auto mb-2 opacity-75" />
-          <h3 className="font-display text-lg sm:text-xl text-[#381E0A] mb-1">
+        <div className="rounded-2xl bg-[#FBF6EA] border border-[rgba(74,50,34,0.18)] p-6 sm:p-8 text-center">
+          <BookOpen className="w-9 h-9 text-[#6B5645] mx-auto mb-2 opacity-75" />
+          <h3 className="font-display font-serif text-lg sm:text-xl text-[#2B1D13] mb-1">
             No Published Articles Yet
           </h3>
-          <p className="text-xs sm:text-sm text-[#6B492B] font-semibold max-w-lg mx-auto">
+          <p className="text-xs sm:text-sm text-[#6B5645] font-normal max-w-lg mx-auto">
             New editorial stories, creative essays, and studio dispatches will appear here as soon as they are published.
           </p>
         </div>

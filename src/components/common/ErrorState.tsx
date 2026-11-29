@@ -13,18 +13,16 @@ export interface ErrorStateProps {
 
 export const ErrorState: React.FC<ErrorStateProps> = ({ message, onRetry }) => {
   return (
-    <div className="parchment-surface p-6 rounded-2xl border-2 border-[#A83D2A] text-center my-4">
-      <div className="w-12 h-12 mx-auto rounded-full bg-[#FAECE8] border-2 border-[#B94430] flex items-center justify-center text-[#B94430] mb-3">
-        <AlertCircle className="w-6 h-6" />
+    <div className="bg-[#FCF9F3] p-6 sm:p-8 rounded-2xl border border-[#E5B8B0] text-center my-4">
+      <div className="w-11 h-11 mx-auto rounded-full bg-[#FDECEC] border border-[#F2B8B5] flex items-center justify-center text-[#8C1D18] mb-3">
+        <AlertCircle className="w-5 h-5" />
       </div>
-      <p className="font-display text-sm md:text-base font-bold text-[#741F14] mb-3">
-        {message}
-      </p>
+      <p className="text-sm sm:text-base font-medium text-[#5C1A15] mb-4">{message}</p>
       {onRetry && (
         <button
           type="button"
           onClick={onRetry}
-          className="village-btn-wood px-4 py-1.5 rounded-xl text-xs font-bold"
+          className="btn-editorial-secondary px-4 py-2 text-xs"
         >
           Try Again
         </button>

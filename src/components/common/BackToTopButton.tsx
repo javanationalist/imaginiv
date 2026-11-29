@@ -10,8 +10,7 @@ import { ArrowUp } from 'lucide-react';
 
 /**
  * BackToTopButton
- * Global floating wooden back-to-top button with smooth scroll behavior,
- * visible on all pages when the user scrolls down past 350px.
+ * Refined floating studio back-to-top button visible after scrolling past 350px.
  */
 export const BackToTopButton: React.FC = () => {
   const [showBackToTop, setShowBackToTop] = useState(false);
@@ -22,7 +21,6 @@ export const BackToTopButton: React.FC = () => {
       setShowBackToTop(window.scrollY > 350);
     };
 
-    // Initial check on mount or route transition
     handleScroll();
 
     window.addEventListener('scroll', handleScroll, { passive: true });
@@ -41,13 +39,13 @@ export const BackToTopButton: React.FC = () => {
           type="button"
           onClick={scrollToTop}
           aria-label="Back to top"
-          initial={{ opacity: 0, scale: 0.8, y: 16 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.8, y: 16 }}
-          transition={{ duration: 0.15 }}
-          className="fixed bottom-6 right-6 z-50 game-wood-circle-btn !w-14 !h-14 text-white shadow-[0_6px_0_#2B1302,0_12px_24px_rgba(0,0,0,0.4)] flex items-center justify-center cursor-pointer hover:scale-105 active:scale-95 transition-transform"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: 12 }}
+          transition={{ duration: 0.18 }}
+          className="fixed bottom-6 right-6 z-40 w-11 h-11 rounded-full bg-[#1D1109]/92 hover:bg-[#331E10] text-[#F7F0E4] border border-[#F7F0E4]/20 shadow-[0_8px_24px_rgba(20,11,5,0.28)] flex items-center justify-center cursor-pointer transition-colors"
         >
-          <ArrowUp className="w-7 h-7 text-white drop-shadow-[0_2px_0_#2B1302]" strokeWidth={3} />
+          <ArrowUp className="w-5 h-5" strokeWidth={2} />
         </motion.button>
       )}
     </AnimatePresence>

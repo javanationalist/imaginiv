@@ -5,6 +5,7 @@
 
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
 
 export interface PageTitleProps {
   title: string;
@@ -17,29 +18,43 @@ export interface PageTitleProps {
 
 export const PageTitle: React.FC<PageTitleProps> = ({
   title,
+  subtitle,
 }) => {
   return (
-    <div className="w-full">
-      {/* Breadcrumb & Back to Village Map Action */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm font-bold text-[#381E0A] bg-[#FFF8EC]/90 backdrop-blur-xs px-3 sm:px-4 py-1.5 rounded-xl border-2 border-[#D6BC90] shadow-xs">
+    <div className="w-full space-y-4">
+      {/* Plain text breadcrumb and back action on the same row */}
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[rgba(74,50,34,0.12)]">
+        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs sm:text-sm font-body">
           <Link
             to="/"
-            className="hover:text-[#2F8FE0] transition-colors inline-flex items-center gap-1.5 touch-target font-display"
+            className="text-[#6B5645] hover:text-[#2B1D13] hover:underline underline-offset-2 transition-colors"
           >
-            <span>Creative Village</span>
+            Creative Village
           </Link>
-          <span className="text-[#381E0A]/40 font-bold">/</span>
-          <span className="font-display text-[#381E0A] text-base">{title}</span>
+          <span aria-hidden="true" className="text-[#6B5645]/40 select-none">/</span>
+          <span className="text-[#2B1D13] font-semibold">{title}</span>
         </nav>
 
         <Link
           to="/"
-          className="game-btn-wood !py-1.5 !px-3.5 !min-h-[38px] text-xs sm:text-sm inline-flex items-center justify-center shadow-[0_3px_0_#2A1202]"
+          className="btn-secondary !py-1.5 !px-3.5 !min-h-[36px] text-xs sm:text-sm inline-flex items-center gap-1.5 font-medium transition-colors"
         >
+          <ArrowLeft className="w-3.5 h-3.5" />
           <span>Back to Village Map</span>
         </Link>
       </div>
+
+      {/* Optional Editorial Subtitle Section if provided */}
+      {subtitle && (
+        <div className="py-2">
+          <h1 className="font-display text-2xl sm:text-3xl text-[#2B1D13] tracking-tight">
+            {title}
+          </h1>
+          <p className="mt-1 text-sm sm:text-base text-[#6B5645] font-body max-w-2xl leading-relaxed">
+            {subtitle}
+          </p>
+        </div>
+      )}
     </div>
   );
 };

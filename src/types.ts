@@ -129,4 +129,40 @@ export interface ImaginersMember {
   updated_at?: string;
 }
 
+export type StorageBucketAccessMode = 'public' | 'private' | 'unknown';
+
+export interface StorageBucketSummary {
+  id: string;
+  name: string;
+  isPublic: boolean | null;
+  accessMode: StorageBucketAccessMode;
+  fileSizeLimit: number | null;
+  allowedMimeTypes: string[] | null;
+  createdAt: string | null;
+  updatedAt: string | null;
+  source: 'api' | 'verified_project_bucket' | 'manual';
+}
+
+export interface StorageObjectEntry {
+  kind: 'folder' | 'file';
+  id: string | null;
+  name: string;
+  fullPath: string;
+  mimeType: string;
+  extension: string;
+  sizeBytes: number | null;
+  createdAt: string | null;
+  updatedAt: string | null;
+  lastAccessedAt: string | null;
+  cacheControl: string | null;
+  eTag: string | null;
+  rawMetadata: Record<string, unknown> | null;
+  isImage: boolean;
+}
+
+export type StorageSortField = 'name' | 'updated_at' | 'size';
+export type StorageSortOrder = 'asc' | 'desc';
+export type StorageFileCategoryFilter = 'all' | 'folders' | 'images' | 'documents';
+
+
 

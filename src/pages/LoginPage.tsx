@@ -110,7 +110,7 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center relative overflow-x-hidden px-4 py-12">
+    <div className="flex-1 flex flex-col items-center justify-center relative overflow-x-hidden px-4 py-12">
       {/* Cartoon Forest Living Background */}
       <ForestBackdrop />
 

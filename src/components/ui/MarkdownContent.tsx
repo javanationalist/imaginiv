@@ -19,7 +19,7 @@ interface MarkdownContentProps {
 export const ArticleInlineFigure: React.FC<{ url: string; title?: string }> = ({ url, title }) => {
   return (
     <figure className="my-6 sm:my-8 flex flex-col items-center w-full">
-      <div className="w-full max-w-full overflow-hidden rounded-2xl sm:rounded-3xl border-2 sm:border-3 border-[#542E10] shadow-[0_6px_0_#2B1302,0_12px_24px_rgba(0,0,0,0.12)] bg-[#FAF2DF]">
+      <div className="w-full max-w-full overflow-hidden rounded-xl border border-[rgba(74,50,34,0.18)] bg-[#EBE0CB]">
         <img
           src={url}
           alt={title || 'Article illustration'}
@@ -29,7 +29,7 @@ export const ArticleInlineFigure: React.FC<{ url: string; title?: string }> = ({
         />
       </div>
       {title && title.trim() ? (
-        <figcaption className="mt-2.5 text-center text-xs sm:text-sm font-sans font-medium text-[#7C471E] italic px-4 max-w-xl">
+        <figcaption className="mt-2 text-center text-xs sm:text-sm font-sans font-medium text-[#6B5645] italic px-4 max-w-xl">
           {title.trim()}
         </figcaption>
       ) : null}
@@ -76,7 +76,7 @@ export const MarkdownContent: React.FC<MarkdownContentProps> = ({
   const blocks = bodyText.split(/\n\s*\n/);
 
   return (
-    <div className={`prose-parchment space-y-5 text-[#381E0A] leading-relaxed text-base sm:text-lg font-serif ${className}`}>
+    <div className={`space-y-5 text-[#2B1D13] leading-relaxed text-base sm:text-lg font-sans ${className}`}>
       {blocks.map((block, idx) => {
         const trimmed = block.trim();
         if (!trimmed) return null;
@@ -105,7 +105,7 @@ export const MarkdownContent: React.FC<MarkdownContentProps> = ({
         // 2. Heading 1 (# ...)
         if (trimmed.startsWith('# ')) {
           return (
-            <h1 key={idx} className="font-display text-2xl sm:text-3xl text-[#381E0A] pt-4 pb-1 border-b-2 border-[#D6BC90]">
+            <h1 key={idx} className="font-display font-serif text-2xl sm:text-3xl text-[#2B1D13] pt-5 pb-1.5 border-b border-[rgba(74,50,34,0.18)]">
               {trimmed.substring(2)}
             </h1>
           );
@@ -114,7 +114,7 @@ export const MarkdownContent: React.FC<MarkdownContentProps> = ({
         // 3. Heading 2 (## ...)
         if (trimmed.startsWith('## ')) {
           return (
-            <h2 key={idx} className="font-display text-xl sm:text-2xl text-[#381E0A] pt-3 pb-1 border-b border-[#D6BC90]/60">
+            <h2 key={idx} className="font-display font-serif text-xl sm:text-2xl text-[#2B1D13] pt-4 pb-1 border-b border-[rgba(74,50,34,0.12)]">
               {trimmed.substring(3)}
             </h2>
           );
@@ -123,7 +123,7 @@ export const MarkdownContent: React.FC<MarkdownContentProps> = ({
         // 4. Heading 3 (### ...)
         if (trimmed.startsWith('### ')) {
           return (
-            <h3 key={idx} className="font-display text-lg sm:text-xl text-[#5C3210] pt-2">
+            <h3 key={idx} className="font-display font-serif text-lg sm:text-xl text-[#4A3222] pt-3">
               {trimmed.substring(4)}
             </h3>
           );
@@ -133,8 +133,8 @@ export const MarkdownContent: React.FC<MarkdownContentProps> = ({
         if (trimmed.startsWith('> ')) {
           const quoteLines = trimmed.split('\n').map(l => l.replace(/^>\s?/, '')).join(' ');
           return (
-            <blockquote key={idx} className="p-4 sm:p-5 rounded-2xl bg-[#FFF9ED] border-l-4 border-[#2F8FE0] italic text-[#5C3210] font-sans shadow-xs my-4">
-              <p className="text-base sm:text-lg font-medium">{quoteLines}</p>
+            <blockquote key={idx} className="p-4 sm:p-5 rounded-xl bg-[#FBF6EA] border-l-2 border-[#4A3222] border-t border-r border-b border-[rgba(74,50,34,0.12)] italic text-[#2B1D13] font-serif my-4">
+              <p className="text-base sm:text-lg font-normal leading-relaxed">{quoteLines}</p>
             </blockquote>
           );
         }
@@ -143,9 +143,9 @@ export const MarkdownContent: React.FC<MarkdownContentProps> = ({
         if (trimmed.split('\n').every(l => l.trim().startsWith('* ') || l.trim().startsWith('- '))) {
           const items = trimmed.split('\n').map(l => l.trim().replace(/^[\*\-]\s+/, ''));
           return (
-            <ul key={idx} className="space-y-2 pl-6 list-disc list-outside text-[#5C3210] font-sans">
+            <ul key={idx} className="space-y-2 pl-6 list-disc list-outside text-[#2B1D13] font-sans">
               {items.map((item, itemIdx) => (
-                <li key={itemIdx} className="leading-normal">
+                <li key={itemIdx} className="leading-relaxed">
                   <InlineFormatted text={item} />
                 </li>
               ))}
@@ -179,7 +179,7 @@ export const MarkdownContent: React.FC<MarkdownContentProps> = ({
                   return null;
                 }
                 return (
-                  <p key={`text-${pIdx}`} className="leading-relaxed font-sans text-[#4A2408] text-base sm:text-lg">
+                  <p key={`text-${pIdx}`} className="leading-relaxed font-sans text-[#2B1D13] text-base sm:text-lg">
                     <InlineFormatted text={part} />
                   </p>
                 );
@@ -190,7 +190,7 @@ export const MarkdownContent: React.FC<MarkdownContentProps> = ({
 
         // 8. Standard Paragraph
         return (
-          <p key={idx} className="leading-relaxed font-sans text-[#4A2408] text-base sm:text-lg">
+          <p key={idx} className="leading-relaxed font-sans text-[#2B1D13] text-base sm:text-lg">
             <InlineFormatted text={trimmed} />
           </p>
         );
@@ -209,21 +209,21 @@ const InlineFormatted: React.FC<{ text: string }> = ({ text }) => {
       {parts.map((part, i) => {
         if (part.startsWith('**') && part.endsWith('**')) {
           return (
-            <strong key={i} className="font-bold text-[#2E1402]">
+            <strong key={i} className="font-semibold text-[#2B1D13]">
               {part.slice(2, -2)}
             </strong>
           );
         }
         if (part.startsWith('*') && part.endsWith('*')) {
           return (
-            <em key={i} className="italic text-[#4F2506]">
+            <em key={i} className="italic text-[#2B1D13]">
               {part.slice(1, -1)}
             </em>
           );
         }
         if (part.startsWith('`') && part.endsWith('`')) {
           return (
-            <code key={i} className="px-1.5 py-0.5 rounded-md bg-[#F2E5CE] text-[#7C471E] font-mono text-sm border border-[#DEC9A3]">
+            <code key={i} className="px-1.5 py-0.5 rounded bg-[#EBE0CB] text-[#2B1D13] font-mono text-xs sm:text-sm border border-[rgba(74,50,34,0.14)]">
               {part.slice(1, -1)}
             </code>
           );

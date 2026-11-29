@@ -167,7 +167,7 @@ export const BannerSection: React.FC<BannerSectionProps> = ({
                 key={dotIdx}
                 className={`transition-all duration-300 rounded-full ${
                   dotIdx === currentIndex
-                    ? 'w-5 h-1.5 bg-[#2F8FE0]'
+                    ? 'w-5 h-1.5 bg-[#D9772F]'
                     : 'w-1.5 h-1.5 bg-white/40'
                 }`}
               />

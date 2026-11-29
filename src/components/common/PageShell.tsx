@@ -5,7 +5,6 @@
 
 import React from 'react';
 import { Header } from './Header';
-import { Footer } from './Footer';
 import { ForestBackdrop } from './VillageArtwork';
 import { PageTitle } from './PageTitle';
 
@@ -45,7 +44,7 @@ export const PageShell: React.FC<PageShellProps> = ({
   }
 
   return (
-    <div className="min-h-screen flex flex-col relative overflow-x-hidden pt-14 sm:pt-16">
+    <div className="flex-1 flex flex-col relative overflow-x-hidden pt-14 sm:pt-16">
       {/* 1. Living Cartoon Forest Environment */}
       <ForestBackdrop />
 
@@ -53,7 +52,7 @@ export const PageShell: React.FC<PageShellProps> = ({
       <Header />
 
       {/* 3. Main Page Container: Full available viewport without restrictive outer wooden frame */}
-      <main className={`flex-1 w-full max-w-[1600px] mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 relative z-10 ${className}`}>
+      <main className={`flex-1 w-full max-w-[1600px] mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-10 sm:pb-12 relative z-10 ${className}`}>
         {/* Navigation / Breadcrumb Bar moved ABOVE the content */}
         {renderedTopBar && (
           <div className="mb-3 sm:mb-4 w-full">
@@ -69,9 +68,6 @@ export const PageShell: React.FC<PageShellProps> = ({
           {mainChildren}
         </div>
       </main>
-
-      {/* 4. Global Unified Wood Footer */}
-      <Footer />
     </div>
   );
 };

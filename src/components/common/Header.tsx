@@ -9,7 +9,6 @@ import { motion, AnimatePresence } from 'motion/react';
 import { 
   Menu, 
   X, 
-  Shield, 
   Compass, 
   Clapperboard, 
   Images, 
@@ -94,31 +93,32 @@ export const Header: React.FC = () => {
   return (
     <header
       id="header"
-      className="fixed top-0 left-0 right-0 w-full z-50 game-wood-header-strip transition-all duration-200"
+      className="fixed top-0 left-0 right-0 w-full z-50 bg-[#FBF6EA] border-b border-[rgba(74,50,34,0.18)] transition-all duration-200 shadow-[0_1px_4px_rgba(43,29,19,0.04)]"
     >
-      <div className="w-full max-w-[1240px] mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between relative">
-        {/* Brand identity: Village Sign */}
+      <div className="w-full max-w-[1240px] mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-8 relative">
+        {/* Zone 1: Wordmark on left */}
         <Link
           to="/"
           id="header-logo"
-          className="flex items-center group select-none min-h-[40px] sm:min-h-[44px] touch-target pl-1 sm:pl-2 shrink min-w-0"
+          className="flex items-center group select-none min-h-[44px] shrink-0 min-w-0 focus-visible:outline-2 focus-visible:outline-[#2B1D13] focus-visible:outline-offset-2 rounded"
+          aria-label="Imaginiv Homepage"
         >
           <img
             src={BRAND_ASSETS.logoUrl}
             alt="Imaginiv"
-            className="object-contain transition-transform group-hover:scale-105"
-            style={{ width: '150px', height: '50px' }}
+            className="object-contain transition-opacity group-hover:opacity-90"
+            style={{ width: '135px', height: '44px' }}
           />
         </Link>
 
-        {/* Desktop Navigation Tabs (Wooden Game UI Buttons) */}
-        <nav className="hidden md:flex items-center gap-0.5 lg:gap-1 xl:gap-1.5" aria-label="Main Navigation">
+        {/* Zone 2: Navigation Links (Clean human typography with subtle 2px accent underline, no orange pill) */}
+        <nav className="hidden md:flex items-center gap-5 lg:gap-7" aria-label="Main Navigation">
           {loading ? (
-            <div className="flex items-center gap-2 py-1 px-2 animate-pulse">
-              <div className="h-7 w-16 bg-[#5C3210]/50 rounded-xl" />
-              <div className="h-7 w-16 bg-[#5C3210]/50 rounded-xl" />
-              <div className="h-7 w-20 bg-[#5C3210]/50 rounded-xl" />
-              <div className="h-7 w-16 bg-[#5C3210]/50 rounded-xl" />
+            <div className="flex items-center gap-4 py-1 animate-pulse">
+              <div className="h-4 w-16 bg-[#EBE0CB] rounded" />
+              <div className="h-4 w-16 bg-[#EBE0CB] rounded" />
+              <div className="h-4 w-20 bg-[#EBE0CB] rounded" />
+              <div className="h-4 w-16 bg-[#EBE0CB] rounded" />
             </div>
           ) : (
             visibleNavLinks.map((link) => {
@@ -126,16 +126,17 @@ export const Header: React.FC = () => {
               const isActive = isHash
                 ? (location.pathname === '/' && location.hash === '#directory')
                 : (location.pathname === link.route || (link.route === '/beingcreative' && location.pathname === '/10beingcreative'));
+              
               return (
                 <Link
                   key={link.name}
                   to={link.route}
                   onClick={() => handleNavClick(link.route)}
                   className={`
-                    px-1.5 lg:px-2.5 xl:px-3 py-1.5 rounded-xl text-[11px] lg:text-xs xl:text-[13.5px] font-display transition-all select-none whitespace-nowrap min-h-[36px] lg:min-h-[38px] xl:min-h-[40px] inline-flex items-center gap-1
+                    relative py-1 font-body text-xs lg:text-sm font-medium tracking-normal whitespace-nowrap min-h-[44px] inline-flex items-center transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-[#2B1D13] focus-visible:outline-offset-2 rounded
                     ${isActive
-                      ? 'bg-gradient-to-b from-[#FFD54F] to-[#FF8F00] text-[#3E1B02] border-2 border-[#5D2B03] shadow-[0_3px_0_#3E1B02,inset_0_1px_0_rgba(255,255,255,0.7)] font-bold'
-                      : 'text-[#FFE8C2] hover:text-white hover:bg-[#5C3210]/60 border border-transparent'}
+                      ? 'text-[#2B1D13] font-semibold after:absolute after:bottom-1 after:left-0 after:right-0 after:h-[2px] after:bg-[#D9772F] after:rounded-full'
+                      : 'text-[#6B5645] hover:text-[#2B1D13]'}
                   `}
                 >
                   <span>{link.name}</span>
@@ -145,58 +146,50 @@ export const Header: React.FC = () => {
           )}
         </nav>
 
-        {/* Right side: Smurf Blue Admin Button & Mobile Menu Toggle (Hidden on PC device) */}
-        <div className="flex md:hidden items-center gap-2 shrink-0 pr-1 sm:pr-2">
-          {/* Admin Button - Game Blue 3D Button (Visible on mobile, hidden on PC) */}
-          {/* Mobile hamburger button: Hidden on desktop/PC, visible on mobile */}
+        {/* Zone 3: Mobile hamburger toggle button */}
+        <div className="flex md:hidden items-center shrink-0">
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileMenuOpen}
-            className="md:hidden game-wood-circle-btn !w-10 !h-10 text-white shrink-0"
+            className="w-10 h-10 rounded-full flex items-center justify-center border border-[rgba(74,50,34,0.18)] bg-[#FBF6EA] text-[#2B1D13] hover:bg-[#F4ECDD] transition-colors focus-visible:outline-2 focus-visible:outline-[#2B1D13] cursor-pointer"
           >
-            {mobileMenuOpen ? <X className="w-5 h-5" strokeWidth={2.5} /> : <Menu className="w-5 h-5" strokeWidth={2.5} />}
+            {mobileMenuOpen ? <X className="w-5 h-5" strokeWidth={2} /> : <Menu className="w-5 h-5" strokeWidth={2} />}
           </button>
         </div>
       </div>
 
-      {/* Slide-out Mobile Navigation Drawer (Right edge, Wood-Panel & Parchment Style) */}
+      {/* Slide-out Mobile Navigation Sheet */}
       <AnimatePresence>
         {mobileMenuOpen && (
           <>
-            {/* Backdrop Overlay with smooth fade */}
+            {/* 40% Scrim backdrop */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
-              className="fixed inset-0 bg-black/65 backdrop-blur-xs z-[60] md:hidden"
+              className="fixed inset-0 bg-[#2B1D13]/40 backdrop-blur-xs z-[60] md:hidden"
               onClick={() => setMobileMenuOpen(false)}
               aria-hidden="true"
             />
 
-            {/* Slide-Out Drawer Panel */}
+            {/* Slide-Out Drawer Panel on warm paper */}
             <motion.aside
               id="mobile-navigation-drawer"
               role="dialog"
               aria-modal="true"
-              aria-label="Village Navigation Menu"
+              aria-label="Navigation Menu"
               initial={{ x: '100%' }}
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
-              transition={{ type: 'spring', damping: 25, stiffness: 240 }}
-              className="fixed top-0 right-0 bottom-0 w-[310px] sm:w-[350px] max-w-[88vw] h-full z-[60] bg-[#291404] text-[#381E0A] flex flex-col border-l-4 border-[#5E3A1A] shadow-[-12px_0_36px_rgba(0,0,0,0.65)] overflow-hidden md:hidden"
+              transition={{ type: 'spring', damping: 28, stiffness: 260 }}
+              className="fixed top-0 right-0 bottom-0 w-[310px] sm:w-[350px] max-w-[88vw] h-full z-[60] bg-[#FBF6EA] text-[#2B1D13] flex flex-col border-l border-[rgba(74,50,34,0.18)] shadow-[0_24px_60px_rgba(43,29,19,0.25)] overflow-hidden md:hidden"
             >
-              {/* Drawer Top Wooden Header Plank */}
-              <div className="relative game-wood-plank p-4 sm:p-5 flex items-center justify-between border-b-2 border-[#1E0D03] shadow-[0_4px_10px_rgba(0,0,0,0.4)] shrink-0 z-10">
-                {/* Plaque Corner Nails */}
-                <div className="absolute top-2 left-2 game-nail" />
-                <div className="absolute bottom-2 left-2 game-nail" />
-                <div className="absolute top-2 right-12 game-nail" />
-                <div className="absolute bottom-2 right-12 game-nail" />
-
-                <div className="flex items-center gap-2.5 min-w-0 pr-2">
+              {/* Drawer Header */}
+              <div className="p-4 sm:p-5 flex items-center justify-between border-b border-[rgba(74,50,34,0.18)] shrink-0 bg-[#FBF6EA]">
+                <div className="flex items-center min-w-0">
                   <img
                     src={BRAND_ASSETS.logoUrl}
                     alt="Imaginiv"
@@ -204,23 +197,22 @@ export const Header: React.FC = () => {
                   />
                 </div>
 
-                {/* Tactile Wood Close Button */}
                 <button
                   type="button"
                   onClick={() => setMobileMenuOpen(false)}
                   aria-label="Close navigation menu"
-                  className="game-wood-circle-btn !w-9 !h-9 text-white shrink-0 shadow-[0_3px_0_#2B1302]"
+                  className="w-9 h-9 rounded-full flex items-center justify-center border border-[rgba(74,50,34,0.18)] bg-[#FBF6EA] text-[#2B1D13] hover:bg-[#F4ECDD] transition-colors focus-visible:outline-2 focus-visible:outline-[#2B1D13] cursor-pointer"
                 >
-                  <X className="w-5 h-5 text-white" strokeWidth={2.5} />
+                  <X className="w-4 h-4" strokeWidth={2} />
                 </button>
               </div>
 
-              {/* Drawer Body: Parchment Scroll Area */}
-              <div className="flex-1 overflow-y-auto px-3.5 py-4 game-parchment flex flex-col gap-2 relative">
+              {/* Drawer Navigation Links */}
+              <div className="flex-1 overflow-y-auto px-4 py-5 flex flex-col gap-1.5">
                 {loading ? (
-                  <div className="py-4 space-y-2.5 animate-pulse">
+                  <div className="py-4 space-y-3 animate-pulse">
                     {[1, 2, 3, 4, 5].map((idx) => (
-                      <div key={idx} className="h-12 bg-[#DEC9A3] rounded-xl" />
+                      <div key={idx} className="h-12 bg-[#EBE0CB] rounded-md" />
                     ))}
                   </div>
                 ) : (
@@ -236,26 +228,20 @@ export const Header: React.FC = () => {
                         to={link.route}
                         onClick={() => handleNavClick(link.route)}
                         className={`
-                          flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-display text-sm transition-all min-h-[48px] touch-target
+                          flex items-center gap-3 px-3.5 py-3 rounded-md font-body text-sm font-medium transition-colors min-h-[48px] touch-target
                           ${isActive
-                            ? 'bg-gradient-to-b from-[#FFD54F] to-[#FF8F00] text-[#3E1B02] border-2 border-[#5D2B03] shadow-[0_2px_0_#3E1B02]'
-                            : 'bg-[#FFF8EA] text-[#3E1B02] border border-[#D6BC90] hover:border-[#8B5226] hover:bg-white shadow-[0_1.5px_0_#DEC9A3] active:translate-y-0.5'}
+                            ? 'bg-[#EBE0CB] text-[#2B1D13] font-semibold border-l-2 border-[#D9772F]'
+                            : 'text-[#6B5645] hover:text-[#2B1D13] hover:bg-[#F4ECDD]'}
                         `}
                       >
-                        <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
-                          isActive 
-                            ? 'bg-[#5D2B03]/15 text-[#3E1B02]' 
-                            : 'bg-[#F2DFBD] text-[#8B5226] border border-[#DEC9A3]'
-                        }`}>
-                          <Icon className="w-4 h-4" strokeWidth={2.4} />
+                        <div className="w-5 h-5 flex items-center justify-center shrink-0 text-[#6B5645]">
+                          <Icon className="w-4 h-4" strokeWidth={1.8} />
                         </div>
 
-                        <div className="flex items-center min-w-0 flex-1">
-                          <span className="truncate leading-snug">{link.name}</span>
-                        </div>
+                        <span className="flex-1 truncate leading-snug">{link.name}</span>
 
                         <ChevronRight className={`w-4 h-4 shrink-0 transition-transform ${
-                          isActive ? 'text-[#3E1B02] translate-x-0.5' : 'text-[#8B5226]/50'
+                          isActive ? 'text-[#2B1D13]' : 'text-[#6B5645]/40'
                         }`} />
                       </Link>
                     );
@@ -263,18 +249,18 @@ export const Header: React.FC = () => {
                 )}
               </div>
 
-              {/* Drawer Footer: Admin Access & Studio Badge */}
-              <div className="p-3.5 bg-[#1F0E03] border-t-2 border-[#5E3A1A] shrink-0 flex flex-col gap-2.5">
+              {/* Drawer Footer */}
+              <div className="p-4 bg-[#F4ECDD] border-t border-[rgba(74,50,34,0.18)] shrink-0 flex flex-col gap-2.5">
                 <Link
                   to={currentUser ? "/admin" : "/login"}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="w-full game-btn-blue text-sm !py-2.5 flex items-center justify-center gap-2 min-h-[44px] shadow-[0_3px_0_#093764]"
+                  className="w-full bg-[#4A3222] text-[#F4ECDD] hover:bg-[#3B2618] text-sm font-medium rounded-md py-2.5 flex items-center justify-center gap-2 min-h-[44px] transition-colors"
                 >
-                  <span className="font-display tracking-wide">{currentUser ? "Dashboard" : "Login"}</span>
+                  <span>{currentUser ? "Dashboard" : "Login"}</span>
                 </Link>
 
-                <div className="text-[10px] font-bold text-[#D6BC90]/70 text-center tracking-wider uppercase font-sans">
-                  Imaginiv &bull; Atelier
+                <div className="text-[11px] font-medium text-[#6B5645] text-center tracking-wide font-body">
+                  Imaginiv &bull; Creative Studio
                 </div>
               </div>
             </motion.aside>
@@ -284,4 +270,3 @@ export const Header: React.FC = () => {
     </header>
   );
 };
-

@@ -47,8 +47,8 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
 
   if (isAuthenticated === null) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#EDE3CE]">
-        <LoadingState message="Verifying village credentials..." />
+      <div className="min-h-screen flex items-center justify-center bg-[#F7F2E8]">
+        <LoadingState message="Verifying studio credentials..." />
       </div>
     );
   }
