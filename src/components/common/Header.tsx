@@ -65,8 +65,8 @@ export const Header: React.FC = () => {
     { id: 'infra-team', name: 'The Imaginers', route: '/theimaginers', icon: Users, subtitle: 'Artisan Collective' },
     { id: 'ai-ethics', name: 'AI Ethics', route: '/aiethics', icon: Scale, subtitle: 'Human Authorship Charter' },
     { id: 'inclusivity', name: 'Inclusivity', route: '/inclusivity', icon: HeartHandshake, subtitle: 'Universal Access' },
-    { id: 'about', name: 'About', route: '/about', icon: Compass, subtitle: 'Origins & Philosophy' },
     { id: 'article', name: 'Article', route: '/article', icon: BookOpen, subtitle: 'Editorial & Essays', isNew: true },
+    { id: 'about', name: 'About', route: '/about', icon: Compass, subtitle: 'Origins & Philosophy' },
   ];
 
   const visibleNavLinks = allNavLinks.filter(link => link.alwaysVisible || isPageVisible(link.id));
@@ -131,6 +131,7 @@ export const Header: React.FC = () => {
                 <Link
                   key={link.name}
                   to={link.route}
+                  aria-current={isActive ? 'page' : undefined}
                   onClick={() => handleNavClick(link.route)}
                   className={`
                     relative py-1 font-body text-xs lg:text-sm font-medium tracking-normal whitespace-nowrap min-h-[44px] inline-flex items-center transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-[#2B1D13] focus-visible:outline-offset-2 rounded
@@ -226,6 +227,7 @@ export const Header: React.FC = () => {
                       <Link
                         key={link.name}
                         to={link.route}
+                        aria-current={isActive ? 'page' : undefined}
                         onClick={() => handleNavClick(link.route)}
                         className={`
                           flex items-center gap-3 px-3.5 py-3 rounded-md font-body text-sm font-medium transition-colors min-h-[48px] touch-target
