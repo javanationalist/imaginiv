@@ -438,6 +438,34 @@
   pointer-events: none;
 }
 
+@keyframes scrollHintEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes scrollHintArrowNudge {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(4px);
+  }
+}
+
+.scroll-hint-enter {
+  animation: scrollHintEnter 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.scroll-hint-arrow {
+  animation: scrollHintArrowNudge 550ms ease-in-out 200ms 2;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {
     animation-duration: 0.01ms !important;
@@ -455,5 +483,11 @@
     opacity: 1 !important;
     transform: none !important;
     pointer-events: auto !important;
+  }
+  .scroll-hint-enter,
+  .scroll-hint-arrow {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
   }
 }

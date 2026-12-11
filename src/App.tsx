@@ -49,6 +49,7 @@ function AnimatedRoutes() {
             </PageTransition>
           }
         />
+        <Route path="/directory" element={<Navigate to="/#directory" replace />} />
 
         <Route
           path="/project"

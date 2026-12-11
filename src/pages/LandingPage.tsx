@@ -12,6 +12,7 @@ import {
   X
 } from 'lucide-react';
 import { Header } from '../components/common/Header';
+import { ScrollHint } from '../components/common/ScrollHint';
 import { BentoDirectoryCard, BentoCardData } from '../components/ui/BentoDirectoryCard';
 import { ForestBackdrop } from '../components/common/VillageArtwork';
 import { BannerSection } from '../components/ui/BannerSection';
@@ -44,10 +45,13 @@ export const LandingPage: React.FC = () => {
     const headerEl = document.getElementById('header');
     const headerHeight = headerEl ? headerEl.offsetHeight : 64;
     const targetY = Math.max(0, window.pageYOffset + el.getBoundingClientRect().top - headerHeight - 16);
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     
     window.scrollTo({
       top: targetY,
-      behavior,
+      behavior: prefersReduced && behavior === 'smooth' ? 'auto' : behavior,
     });
     return true;
   }, []);
@@ -393,7 +397,7 @@ export const LandingPage: React.FC = () => {
             - Real-time search bar
             - 7 Destination Bento Cards
         */}
-        <section id="directory" ref={directorySectionRef} className="pt-4 pb-12 scroll-mt-20">
+        <section id="directory" ref={directorySectionRef} className="pt-4 pb-12 scroll-mt-[72px] sm:scroll-mt-20">
           <div className="w-full relative">
             {/* Top Plank Banner */}
             <div className="game-wood-plank mx-auto max-w-sm sm:max-w-md py-2.5 px-6 text-center relative z-20 shadow-[0_5px_0_#2B1302] mb-6">
@@ -491,6 +495,8 @@ export const LandingPage: React.FC = () => {
           </div>
         </section>
       </main>
+
+      <ScrollHint onExploreDirectory={() => scrollToDirectory('smooth')} />
     </div>
   );
 };

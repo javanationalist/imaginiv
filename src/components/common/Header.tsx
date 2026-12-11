@@ -58,7 +58,7 @@ export const Header: React.FC = () => {
   }, []);
 
   const allNavLinks = [
-    { id: 'directory', name: 'Directory', route: '/#directory', icon: Compass, alwaysVisible: true, subtitle: 'Village Map & Sectors' },
+    { id: 'directory', name: 'Directory', route: '/', icon: Compass, alwaysVisible: true, subtitle: 'Village Map & Sectors' },
     { id: 'project', name: 'Project', route: '/project', icon: Clapperboard, subtitle: 'Active Film Pipeline' },
     { id: 'portfolio', name: 'Portfolio', route: '/portfolio', icon: Images, subtitle: 'Curated Works Gallery' },
     { id: 'being-creative', name: 'Being Creative', route: '/beingcreative', icon: Lightbulb, subtitle: '10 Studio Tenets' },
@@ -73,6 +73,18 @@ export const Header: React.FC = () => {
 
   const handleNavClick = (route: string) => {
     setMobileMenuOpen(false);
+    if (route === '/') {
+      if (location.pathname === '/' && !location.hash) {
+        const prefersReduced =
+          typeof window !== 'undefined' &&
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.scrollTo({
+          top: 0,
+          behavior: prefersReduced ? 'auto' : 'smooth',
+        });
+      }
+      return;
+    }
     if (route.startsWith('/#')) {
       const hash = route.substring(2);
       if (location.pathname === '/') {
@@ -81,9 +93,12 @@ export const Header: React.FC = () => {
           const headerEl = document.getElementById('header');
           const headerHeight = headerEl ? headerEl.offsetHeight : 64;
           const targetY = Math.max(0, window.pageYOffset + el.getBoundingClientRect().top - headerHeight - 16);
+          const prefersReduced =
+            typeof window !== 'undefined' &&
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches;
           window.scrollTo({
             top: targetY,
-            behavior: 'smooth',
+            behavior: prefersReduced ? 'auto' : 'smooth',
           });
         }
       }

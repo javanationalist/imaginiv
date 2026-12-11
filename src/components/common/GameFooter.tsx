@@ -10,7 +10,6 @@ import {
   Mail,
   MessageCircle,
   Instagram,
-  Linkedin,
   ShieldCheck,
   ScrollText,
   Cookie,
@@ -77,12 +76,6 @@ const SOCIAL_LINKS: SocialLinkItem[] = [
     label: 'WhatsApp',
     href: 'https://wa.me/6285196293078',
     icon: MessageCircle,
-    isExternal: true,
-  },
-  {
-    label: 'LinkedIn',
-    href: 'https://linkedin.com',
-    icon: Linkedin,
     isExternal: true,
   },
   {
@@ -302,12 +295,9 @@ export const GameFooter: React.FC = () => {
           </nav>
 
           {/* Carved Timber Groove & Site Copyright */}
-          <div className="w-full max-w-2xl mt-5 pt-4 border-t-2 border-[#3E1B02]/65 shadow-[inset_0_1px_0_rgba(255,230,180,0.16)] flex flex-col sm:flex-row items-center justify-between gap-2 text-xs sm:text-sm font-sans text-[#FAF0D4]/85">
-            <p className="tabular-nums tracking-wide text-center sm:text-left">
+          <div className="w-full max-w-2xl mt-5 pt-4 border-t-2 border-[#3E1B02]/65 shadow-[inset_0_1px_0_rgba(255,230,180,0.16)] flex items-center justify-center gap-2 text-xs sm:text-sm font-sans text-[#FAF0D4]/85">
+            <p className="tabular-nums tracking-wide text-center">
               &copy; {currentYear} Imaginiv. All rights reserved.
-            </p>
-            <p className="text-xs text-[#FAF0D4]/70 tracking-wide text-center sm:text-right">
-              Handcrafted Creative Village &amp; Media Atelier
             </p>
           </div>
         </div>
