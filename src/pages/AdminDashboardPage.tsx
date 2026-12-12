@@ -37,8 +37,9 @@ import { ForestBackdrop } from '../components/common/VillageArtwork';
 import { BannerManager } from '../components/admin/BannerManager';
 import { ArticleManager } from '../components/admin/ArticleManager';
 import { TheImaginersManager } from '../components/admin/TheImaginersManager';
+import { SocialImpactManager } from '../components/admin/SocialImpactManager';
 
-type CMSTab = 'visibility' | 'banners' | 'articles' | 'projects' | 'portfolio' | 'team' | 'being_creative' | 'ethics' | 'inclusivity';
+type CMSTab = 'visibility' | 'banners' | 'articles' | 'social_impact' | 'projects' | 'portfolio' | 'team' | 'being_creative' | 'ethics' | 'inclusivity';
 
 const PAGE_ICONS: Record<string, React.ElementType> = {
   'project': Clapperboard,
@@ -48,6 +49,7 @@ const PAGE_ICONS: Record<string, React.ElementType> = {
   'ai-ethics': Scale,
   'inclusivity': HeartHandshake,
   'about': Compass,
+  'social-impact': HeartHandshake,
   'article': BookOpen,
 };
 
@@ -62,13 +64,25 @@ export const AdminDashboardPage: React.FC = () => {
   const [toastMessage, setToastMessage] = useState<{ text: string; type: 'saving' | 'saved' } | null>(null);
   const [safetyWarningOpen, setSafetyWarningOpen] = useState(false);
   const [pendingToggleId, setPendingToggleId] = useState<string | null>(null);
+  const [socialImpactDirty, setSocialImpactDirty] = useState(false);
+  const [pendingDiscardAction, setPendingDiscardAction] = useState<(() => void) | null>(null);
 
   const navigate = useNavigate();
   const currentUser = authService.getCurrentUser();
 
-  const handleLogout = async () => {
-    await authService.logout();
-    navigate('/');
+  const runWithUnsavedGuard = (action: () => void) => {
+    if (activeTab === 'social_impact' && socialImpactDirty) {
+      setPendingDiscardAction(() => action);
+      return;
+    }
+    action();
+  };
+
+  const handleLogout = () => {
+    runWithUnsavedGuard(async () => {
+      await authService.logout();
+      navigate('/');
+    });
   };
 
   const handleCreateSubmit = (e: React.FormEvent) => {
@@ -122,6 +136,7 @@ export const AdminDashboardPage: React.FC = () => {
   const manageTabs = [
     { id: 'team' as CMSTab, label: 'The Imaginers', icon: Users, isPrimary: true },
     { id: 'articles' as CMSTab, label: 'Article', icon: BookOpen, isPrimary: true },
+    { id: 'social_impact' as CMSTab, label: 'Social Impact', icon: HeartHandshake, isPrimary: true },
     { id: 'projects' as CMSTab, label: 'Project', icon: Clapperboard },
     { id: 'portfolio' as CMSTab, label: 'Portfolio', icon: Images },
     { id: 'banners' as CMSTab, label: 'Background Banners', icon: Images, isPrimary: true },
@@ -138,6 +153,7 @@ export const AdminDashboardPage: React.FC = () => {
       case 'visibility': return 'Page Visibility Control';
       case 'team': return 'The Imaginers';
       case 'articles': return 'Article';
+      case 'social_impact': return 'Social Impact';
       case 'projects': return 'Project';
       case 'portfolio': return 'Portfolio';
       case 'banners': return 'Background Banners';
@@ -153,6 +169,7 @@ export const AdminDashboardPage: React.FC = () => {
       case 'visibility': return ToggleRight;
       case 'team': return Users;
       case 'articles': return BookOpen;
+      case 'social_impact': return HeartHandshake;
       case 'projects': return Clapperboard;
       case 'portfolio': return Images;
       case 'banners': return Images;
@@ -164,8 +181,14 @@ export const AdminDashboardPage: React.FC = () => {
   };
 
   const handleSelectTab = (tabId: CMSTab) => {
-    setActiveTab(tabId);
-    setIsMobileMenuOpen(false);
+    if (tabId === activeTab) {
+      setIsMobileMenuOpen(false);
+      return;
+    }
+    runWithUnsavedGuard(() => {
+      setActiveTab(tabId);
+      setIsMobileMenuOpen(false);
+    });
   };
 
   const renderSidebarContent = () => (
@@ -299,6 +322,15 @@ export const AdminDashboardPage: React.FC = () => {
       <div className="pt-3 border-t-2 border-[#D6BC90] space-y-2">
         <Link
           to="/"
+          onClick={(e) => {
+            if (activeTab === 'social_impact' && socialImpactDirty) {
+              e.preventDefault();
+              setPendingDiscardAction(() => () => {
+                setSocialImpactDirty(false);
+                navigate('/');
+              });
+            }
+          }}
           className="w-full game-btn-wood text-xs !py-2 !px-3 flex items-center justify-center gap-2 cursor-pointer shadow-[0_2px_0_#2B1302]"
           title="Visit Live Page (Village Map)"
         >
@@ -542,8 +574,15 @@ export const AdminDashboardPage: React.FC = () => {
                     </div>
                   )}
 
+                  {/* TAB 5: SOCIAL IMPACT MANAGEMENT */}
+                  {activeTab === 'social_impact' && (
+                    <div className="my-6">
+                      <SocialImpactManager onDirtyChange={setSocialImpactDirty} />
+                    </div>
+                  )}
+
                   {/* OTHER TABS: GENERAL CMS STANDBY */}
-                  {activeTab !== 'visibility' && activeTab !== 'banners' && activeTab !== 'articles' && activeTab !== 'team' && (
+                  {activeTab !== 'visibility' && activeTab !== 'banners' && activeTab !== 'articles' && activeTab !== 'team' && activeTab !== 'social_impact' && (
                     <div className="my-8 p-6 sm:p-10 rounded-xl bg-[#FAF2DF] border-2 border-[#D6BC90] text-center">
                       <div className="w-14 h-14 mx-auto rounded-xl bg-gradient-to-b from-[#FFF8EC] to-[#EADBBD] border border-[#5D2B03] flex items-center justify-center text-[#8B5226] mb-3 shadow-xs">
                         <Database className="w-7 h-7" />
@@ -653,6 +692,42 @@ export const AdminDashboardPage: React.FC = () => {
               </div>
             </form>
           )}
+        </Modal>
+      )}
+
+      {/* Unsaved Changes Confirmation Modal */}
+      {pendingDiscardAction && (
+        <Modal
+          isOpen={true}
+          onClose={() => setPendingDiscardAction(null)}
+          title="Discard unsaved changes?"
+        >
+          <div className="space-y-4">
+            <p className="text-sm text-[#2B1D13] leading-relaxed">
+              You have unsaved edits in the <strong>Social Impact</strong> editor. If you leave now, those changes will be lost.
+            </p>
+            <div className="flex justify-end gap-2 pt-3 border-t border-[#D6BC90]">
+              <button
+                type="button"
+                onClick={() => setPendingDiscardAction(null)}
+                className="px-4 py-2 rounded-lg border border-[#CBB38B] bg-[#FFFDF7] hover:bg-[#EBE0CB] text-xs font-bold text-[#381E0A] cursor-pointer"
+              >
+                Keep editing
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const action = pendingDiscardAction;
+                  setPendingDiscardAction(null);
+                  setSocialImpactDirty(false);
+                  action();
+                }}
+                className="px-4 py-2 rounded-lg bg-red-700 hover:bg-red-800 text-xs font-bold text-white cursor-pointer"
+              >
+                Discard & leave
+              </button>
+            </div>
+          </div>
         </Modal>
       )}
     </div>

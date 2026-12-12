@@ -23,6 +23,7 @@ import { InfraTeamPage } from './pages/InfraTeamPage';
 import { AiEthicsPage } from './pages/AiEthicsPage';
 import { InclusivityPage } from './pages/InclusivityPage';
 import { AboutPage } from './pages/AboutPage';
+import { SocialImpactPage } from './pages/SocialImpactPage';
 import { ArticleListPage } from './pages/ArticleListPage';
 import { ArticleDetailPage } from './pages/ArticleDetailPage';
 import { LegalPage } from './pages/LegalPage';
@@ -131,6 +132,14 @@ function AnimatedRoutes() {
               <PageVisibilityGuard pageId="about" pageLabel="About Imaginiv">
                 <AboutPage />
               </PageVisibilityGuard>
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/social-impact"
+          element={
+            <PageTransition key={location.pathname}>
+              <SocialImpactPage />
             </PageTransition>
           }
         />

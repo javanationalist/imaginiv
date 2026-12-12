@@ -67,6 +67,7 @@ export const Header: React.FC = () => {
     { id: 'inclusivity', name: 'Inclusivity', route: '/inclusivity', icon: HeartHandshake, subtitle: 'Universal Access' },
     { id: 'article', name: 'Article', route: '/article', icon: BookOpen, subtitle: 'Editorial & Essays', isNew: true },
     { id: 'about', name: 'About', route: '/about', icon: Compass, subtitle: 'Origins & Philosophy' },
+    { id: 'social-impact', name: 'Social Impact', route: '/social-impact', icon: HeartHandshake, alwaysVisible: true, subtitle: 'Proposed CSR Program' },
   ];
 
   const visibleNavLinks = allNavLinks.filter(link => link.alwaysVisible || isPageVisible(link.id));
@@ -110,7 +111,7 @@ export const Header: React.FC = () => {
       id="header"
       className="fixed top-0 left-0 right-0 w-full z-50 bg-[#FBF6EA] border-b border-[rgba(74,50,34,0.18)] transition-all duration-200 shadow-[0_1px_4px_rgba(43,29,19,0.04)]"
     >
-      <div className="w-full max-w-[1240px] mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-8 relative">
+      <div className="w-full max-w-[1240px] mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-4 xl:gap-6 relative">
         {/* Zone 1: Wordmark on left */}
         <Link
           to="/"
@@ -127,7 +128,7 @@ export const Header: React.FC = () => {
         </Link>
 
         {/* Zone 2: Navigation Links (Clean human typography with subtle 2px accent underline, no orange pill) */}
-        <nav className="hidden md:flex items-center gap-5 lg:gap-7" aria-label="Main Navigation">
+        <nav className="hidden xl:flex items-center gap-4 2xl:gap-5" aria-label="Main Navigation">
           {loading ? (
             <div className="flex items-center gap-4 py-1 animate-pulse">
               <div className="h-4 w-16 bg-[#EBE0CB] rounded" />
@@ -149,7 +150,7 @@ export const Header: React.FC = () => {
                   aria-current={isActive ? 'page' : undefined}
                   onClick={() => handleNavClick(link.route)}
                   className={`
-                    relative py-1 font-body text-xs lg:text-sm font-medium tracking-normal whitespace-nowrap min-h-[44px] inline-flex items-center transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-[#2B1D13] focus-visible:outline-offset-2 rounded
+                    relative py-1 font-body text-sm font-medium tracking-normal whitespace-nowrap min-h-[44px] inline-flex items-center transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-[#2B1D13] focus-visible:outline-offset-2 rounded
                     ${isActive
                       ? 'text-[#2B1D13] font-semibold after:absolute after:bottom-1 after:left-0 after:right-0 after:h-[2px] after:bg-[#D9772F] after:rounded-full'
                       : 'text-[#6B5645] hover:text-[#2B1D13]'}
@@ -163,7 +164,7 @@ export const Header: React.FC = () => {
         </nav>
 
         {/* Zone 3: Mobile hamburger toggle button */}
-        <div className="flex md:hidden items-center shrink-0">
+        <div className="flex xl:hidden items-center shrink-0">
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -186,7 +187,7 @@ export const Header: React.FC = () => {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
-              className="fixed inset-0 bg-[#2B1D13]/40 backdrop-blur-xs z-[60] md:hidden"
+              className="fixed inset-0 bg-[#2B1D13]/40 backdrop-blur-xs z-[60] xl:hidden"
               onClick={() => setMobileMenuOpen(false)}
               aria-hidden="true"
             />
@@ -201,7 +202,7 @@ export const Header: React.FC = () => {
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ type: 'spring', damping: 28, stiffness: 260 }}
-              className="fixed top-0 right-0 bottom-0 w-[310px] sm:w-[350px] max-w-[88vw] h-full z-[60] bg-[#FBF6EA] text-[#2B1D13] flex flex-col border-l border-[rgba(74,50,34,0.18)] shadow-[0_24px_60px_rgba(43,29,19,0.25)] overflow-hidden md:hidden"
+              className="fixed top-0 right-0 bottom-0 w-[310px] sm:w-[350px] max-w-[88vw] h-full z-[60] bg-[#FBF6EA] text-[#2B1D13] flex flex-col border-l border-[rgba(74,50,34,0.18)] shadow-[0_24px_60px_rgba(43,29,19,0.25)] overflow-hidden xl:hidden"
             >
               {/* Drawer Header */}
               <div className="p-4 sm:p-5 flex items-center justify-between border-b border-[rgba(74,50,34,0.18)] shrink-0 bg-[#FBF6EA]">

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 const DISMISS_STORAGE_KEY = 'imaginiv_scroll_hint_dismissed';
 
@@ -34,94 +34,313 @@ function isElementInViewport(el: HTMLElement | null): boolean {
   return rect.top < window.innerHeight && rect.bottom > 0;
 }
 
+function isMobileMenuOpen(): boolean {
+  if (typeof document === 'undefined') return false;
+  if (document.getElementById('mobile-navigation-drawer')) return true;
+  const toggleBtn = document.querySelector('#header button[aria-expanded]');
+  return toggleBtn?.getAttribute('aria-expanded') === 'true';
+}
+
+function measureVisibleHeaderBottom(): number {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return 64;
+  const headerEl = document.getElementById('header');
+  if (!headerEl) {
+    return window.innerWidth >= 640 ? 64 : 56;
+  }
+  const rect = headerEl.getBoundingClientRect();
+  if (rect.height <= 0) {
+    return window.innerWidth >= 640 ? 64 : 56;
+  }
+  return Math.max(0, Math.min(rect.height, rect.bottom));
+}
+
 export interface ScrollHintProps {
   onExploreDirectory?: () => void;
 }
 
 export const ScrollHint: React.FC<ScrollHintProps> = ({ onExploreDirectory }) => {
-  const [isVisible, setIsVisible] = useState(false);
+  const [isMounted, setIsMounted] = useState(false);
+  const [isExiting, setIsExiting] = useState(false);
+
+  const containerRef = useRef<HTMLDivElement | null>(null);
   const hiddenByStateRef = useRef(false);
+  const isMountedRef = useRef(false);
+  const isExitingRef = useRef(false);
+  const delayElapsedRef = useRef(false);
+  const exitTimerRef = useRef<number | null>(null);
+
+  isMountedRef.current = isMounted;
+
+  const syncHeaderHeightVar = () => {
+    if (typeof document === 'undefined') return;
+    const headerBottom = Math.round(measureVisibleHeaderBottom());
+    document.documentElement.style.setProperty('--header-height', `${headerBottom}px`);
+  };
+
+  const syncCollisionOffset = () => {
+    const container = containerRef.current;
+    if (!container || typeof window === 'undefined') return;
+
+    const headerBottom = measureVisibleHeaderBottom();
+    const baseTop = headerBottom + 12;
+    const hintRect = container.getBoundingClientRect();
+    const hintHeight = hintRect.height || 56;
+    const hintWidth = hintRect.width || Math.min(window.innerWidth * 0.92, 420);
+    const hintLeft = (window.innerWidth - hintWidth) / 2;
+    const hintRight = hintLeft + hintWidth;
+
+    let extraOffset = 0;
+
+    const candidates = document.querySelectorAll<HTMLElement>(
+      '[aria-label="Breadcrumb"], [data-map-control], [data-status-badge], #explore-directory-btn'
+    );
+
+    candidates.forEach((el) => {
+      if (el.closest('#header') || el.closest('#scroll-hint-container')) return;
+      const style = window.getComputedStyle(el);
+      if (style.display === 'none' || style.visibility === 'hidden' || style.opacity === '0') {
+        return;
+      }
+      if (style.position !== 'fixed' && style.position !== 'sticky') {
+        return;
+      }
+      const rect = el.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+
+      const overlapsHorizontally = rect.left < hintRight && rect.right > hintLeft;
+      const overlapsVertically = rect.bottom > baseTop - 4 && rect.top < baseTop + hintHeight;
+
+      if (overlapsHorizontally && overlapsVertically) {
+        const needed = Math.ceil(rect.bottom + 12 - baseTop);
+        if (needed > extraOffset) {
+          extraOffset = needed;
+        }
+      }
+    });
+
+    container.style.setProperty('--scroll-hint-collision-offset', `${extraOffset}px`);
+  };
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
+    syncHeaderHeightVar();
+
+    let cancelled = false;
+    let showTimer: number | null = null;
+
+    const clearTimers = () => {
+      if (showTimer !== null) {
+        window.clearTimeout(showTimer);
+        showTimer = null;
+      }
+      if (exitTimerRef.current !== null) {
+        window.clearTimeout(exitTimerRef.current);
+        exitTimerRef.current = null;
+      }
+    };
+
+    const startExit = (immediate = false) => {
+      if (showTimer !== null) {
+        window.clearTimeout(showTimer);
+        showTimer = null;
+      }
+      if (!isMountedRef.current) return;
+
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (immediate || prefersReduced) {
+        if (exitTimerRef.current !== null) {
+          window.clearTimeout(exitTimerRef.current);
+          exitTimerRef.current = null;
+        }
+        isExitingRef.current = false;
+        setIsExiting(false);
+        setIsMounted(false);
+        return;
+      }
+
+      if (isExitingRef.current) return;
+      isExitingRef.current = true;
+      setIsExiting(true);
+
+      exitTimerRef.current = window.setTimeout(() => {
+        exitTimerRef.current = null;
+        isExitingRef.current = false;
+        if (!cancelled) {
+          setIsMounted(false);
+          setIsExiting(false);
+        }
+      }, 150);
+    };
+
+    const tryMountIfEligible = () => {
+      if (
+        cancelled ||
+        hiddenByStateRef.current ||
+        isDismissedInSession() ||
+        isMobileMenuOpen() ||
+        !delayElapsedRef.current
+      ) {
+        return;
+      }
+      const directoryEl = document.getElementById('directory');
+      if (window.scrollY > 120 || isElementInViewport(directoryEl)) {
+        hiddenByStateRef.current = true;
+        return;
+      }
+      if (exitTimerRef.current !== null) {
+        window.clearTimeout(exitTimerRef.current);
+        exitTimerRef.current = null;
+      }
+      isExitingRef.current = false;
+      setIsExiting(false);
+      setIsMounted(true);
+    };
+
+    const hidePermanentlyForVisit = () => {
+      hiddenByStateRef.current = true;
+      startExit(false);
+    };
+
+    const headerEl = document.getElementById('header');
+    let headerResizeObserver: ResizeObserver | null = null;
+    if (headerEl && typeof ResizeObserver !== 'undefined') {
+      headerResizeObserver = new ResizeObserver(() => {
+        syncHeaderHeightVar();
+        syncCollisionOffset();
+      });
+      headerResizeObserver.observe(headerEl);
+    }
+
+    let menuMutationObserver: MutationObserver | null = null;
+    if (headerEl && typeof MutationObserver !== 'undefined') {
+      menuMutationObserver = new MutationObserver(() => {
+        if (isMobileMenuOpen()) {
+          startExit(true);
+        } else {
+          tryMountIfEligible();
+        }
+      });
+      menuMutationObserver.observe(headerEl, {
+        attributes: true,
+        attributeFilter: ['aria-expanded'],
+        childList: true,
+        subtree: true,
+      });
+    }
+
+    const handleResize = () => {
+      syncHeaderHeightVar();
+      syncCollisionOffset();
+    };
+    window.addEventListener('resize', handleResize, { passive: true });
+
     if (isDismissedInSession()) {
       hiddenByStateRef.current = true;
-      return;
+      return () => {
+        cancelled = true;
+        clearTimers();
+        headerResizeObserver?.disconnect();
+        menuMutationObserver?.disconnect();
+        window.removeEventListener('resize', handleResize);
+      };
     }
 
     const directoryEl = document.getElementById('directory');
 
     if (window.scrollY > 120 || isElementInViewport(directoryEl)) {
       hiddenByStateRef.current = true;
-      return;
+      return () => {
+        cancelled = true;
+        clearTimers();
+        headerResizeObserver?.disconnect();
+        menuMutationObserver?.disconnect();
+        window.removeEventListener('resize', handleResize);
+      };
     }
 
-    let cancelled = false;
-    let showTimer: number | null = null;
-
-    const hideHint = () => {
-      if (showTimer !== null) {
-        window.clearTimeout(showTimer);
-        showTimer = null;
-      }
-      hiddenByStateRef.current = true;
-      setIsVisible(false);
-    };
-
     const handleScroll = () => {
+      syncHeaderHeightVar();
       if (window.scrollY > 120) {
-        hideHint();
+        hidePermanentlyForVisit();
       }
     };
-
     window.addEventListener('scroll', handleScroll, { passive: true });
 
-    let observer: IntersectionObserver | null = null;
+    let directoryObserver: IntersectionObserver | null = null;
     if (directoryEl && typeof IntersectionObserver !== 'undefined') {
-      observer = new IntersectionObserver(
+      directoryObserver = new IntersectionObserver(
         (entries) => {
           for (const entry of entries) {
             if (entry.isIntersecting) {
-              hideHint();
+              hidePermanentlyForVisit();
               break;
             }
           }
         },
         { threshold: 0.01 }
       );
-      observer.observe(directoryEl);
+      directoryObserver.observe(directoryEl);
     }
 
     showTimer = window.setTimeout(() => {
-      if (cancelled || hiddenByStateRef.current) return;
-      const latestDirectoryEl = document.getElementById('directory');
-      if (window.scrollY > 120 || isElementInViewport(latestDirectoryEl)) {
-        hideHint();
-        return;
-      }
-      setIsVisible(true);
+      showTimer = null;
+      delayElapsedRef.current = true;
+      tryMountIfEligible();
     }, 600);
 
     return () => {
       cancelled = true;
-      if (showTimer !== null) {
-        window.clearTimeout(showTimer);
-      }
+      clearTimers();
+      headerResizeObserver?.disconnect();
+      menuMutationObserver?.disconnect();
+      directoryObserver?.disconnect();
+      window.removeEventListener('resize', handleResize);
       window.removeEventListener('scroll', handleScroll);
-      observer?.disconnect();
     };
   }, []);
+
+  useLayoutEffect(() => {
+    if (!isMounted) return;
+    syncHeaderHeightVar();
+    syncCollisionOffset();
+  }, [isMounted]);
+
+  const triggerDismissalExit = () => {
+    if (typeof window === 'undefined') return;
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) {
+      if (exitTimerRef.current !== null) {
+        window.clearTimeout(exitTimerRef.current);
+        exitTimerRef.current = null;
+      }
+      isExitingRef.current = false;
+      setIsExiting(false);
+      setIsMounted(false);
+      return;
+    }
+
+    if (isExitingRef.current) return;
+    isExitingRef.current = true;
+    setIsExiting(true);
+
+    exitTimerRef.current = window.setTimeout(() => {
+      exitTimerRef.current = null;
+      isExitingRef.current = false;
+      setIsMounted(false);
+      setIsExiting(false);
+    }, 150);
+  };
 
   const handleDismiss = () => {
     markDismissedInSession();
     hiddenByStateRef.current = true;
-    setIsVisible(false);
+    triggerDismissalExit();
   };
 
   const handleExploreClick = () => {
     hiddenByStateRef.current = true;
-    setIsVisible(false);
+    triggerDismissalExit();
 
     if (onExploreDirectory) {
       onExploreDirectory();
@@ -130,8 +349,7 @@ export const ScrollHint: React.FC<ScrollHintProps> = ({ onExploreDirectory }) =>
 
     const directoryEl = document.getElementById('directory');
     if (directoryEl) {
-      const headerEl = document.getElementById('header');
-      const headerHeight = headerEl ? headerEl.offsetHeight : 64;
+      const headerHeight = measureVisibleHeaderBottom();
       const targetY = Math.max(
         0,
         window.pageYOffset + directoryEl.getBoundingClientRect().top - headerHeight - 16
@@ -152,20 +370,28 @@ export const ScrollHint: React.FC<ScrollHintProps> = ({ onExploreDirectory }) =>
     }
   };
 
-  if (!isVisible) {
+  if (!isMounted) {
     return null;
   }
 
   return (
     <div
+      id="scroll-hint-container"
+      ref={containerRef}
       role="status"
       aria-live="polite"
+      aria-hidden={isExiting ? true : undefined}
       onKeyDown={handleKeyDown}
-      className="fixed left-1/2 -translate-x-1/2 bottom-[calc(24px+env(safe-area-inset-bottom,0px))] z-40 w-max max-w-[min(92vw,420px)]"
+      className={`scroll-hint-position ${isExiting ? 'pointer-events-none' : ''}`}
     >
-      <div className="scroll-hint-enter bg-[#FBF6EA] border border-[rgba(74,50,34,0.18)] rounded-[10px] shadow-[0_6px_18px_rgba(43,29,19,0.10)] flex items-center gap-1 pl-3.5 pr-1 py-1">
+      <div
+        className={`${
+          isExiting ? 'scroll-hint-exit' : 'scroll-hint-enter'
+        } bg-[#FBF6EA] border border-[rgba(74,50,34,0.18)] rounded-[10px] shadow-[0_6px_18px_rgba(43,29,19,0.10)] flex items-center gap-1 pl-3.5 pr-1 py-1`}
+      >
         <button
           type="button"
+          tabIndex={isExiting ? -1 : undefined}
           onClick={handleExploreClick}
           className="min-h-[44px] min-w-0 flex-1 inline-flex items-center gap-2.5 py-2 pr-1 text-left font-body font-medium text-[15px] sm:text-base text-[#2B1D13] leading-snug rounded-[6px] cursor-pointer hover:text-[#A34A1A] transition-colors focus-visible:outline-2 focus-visible:outline-[#2B1D13] focus-visible:outline-offset-2"
         >
@@ -189,6 +415,7 @@ export const ScrollHint: React.FC<ScrollHintProps> = ({ onExploreDirectory }) =>
 
         <button
           type="button"
+          tabIndex={isExiting ? -1 : undefined}
           onClick={handleDismiss}
           aria-label="Dismiss hint"
           className="w-11 h-11 min-w-[44px] min-h-[44px] shrink-0 inline-flex items-center justify-center rounded-[6px] text-[#6B5645] hover:text-[#2B1D13] hover:bg-[#EBE0CB]/60 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#2B1D13] focus-visible:outline-offset-2"

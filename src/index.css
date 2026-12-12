@@ -38,6 +38,9 @@
     --shadow-hover: 0 6px 18px rgba(43, 29, 19, 0.10);
     --shadow-modal: 0 24px 60px rgba(43, 29, 19, 0.25);
 
+    /* Dynamic Header Height Fallback */
+    --header-height: 56px;
+
     /* Backward compatibility mappings */
     --color-wood-light: #D9772F;
     --color-wood-mid: #4A3222;
@@ -49,6 +52,12 @@
     --color-parchment-border: rgba(74, 50, 34, 0.18);
     --color-text-dark: #2B1D13;
     --color-text-muted: #6B5645;
+  }
+
+  @media (min-width: 640px) {
+    :root {
+      --header-height: 64px;
+    }
   }
 
   body {
@@ -441,11 +450,22 @@
 @keyframes scrollHintEnter {
   0% {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(-8px);
   }
   100% {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes scrollHintExit {
+  0% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-8px);
   }
 }
 
@@ -458,8 +478,22 @@
   }
 }
 
+.scroll-hint-position {
+  position: fixed;
+  top: calc(var(--header-height, 64px) + 12px + var(--scroll-hint-collision-offset, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(92vw, 420px);
+  z-index: 40;
+}
+
 .scroll-hint-enter {
-  animation: scrollHintEnter 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: scrollHintEnter 200ms ease-out both;
+}
+
+.scroll-hint-exit {
+  animation: scrollHintExit 150ms ease-in both;
 }
 
 .scroll-hint-arrow {
@@ -485,9 +519,15 @@
     pointer-events: auto !important;
   }
   .scroll-hint-enter,
+  .scroll-hint-exit,
   .scroll-hint-arrow {
     animation: none !important;
-    opacity: 1 !important;
     transform: none !important;
+  }
+  .scroll-hint-enter {
+    opacity: 1 !important;
+  }
+  .scroll-hint-exit {
+    opacity: 0 !important;
   }
 }

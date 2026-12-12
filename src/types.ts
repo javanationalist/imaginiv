@@ -164,5 +164,79 @@ export type StorageSortField = 'name' | 'updated_at' | 'size';
 export type StorageSortOrder = 'asc' | 'desc';
 export type StorageFileCategoryFilter = 'all' | 'folders' | 'images' | 'documents';
 
+export interface SocialImpactGlanceItem {
+  id: string;
+  label: string;
+  value: string;
+}
 
+export interface SocialImpactTextItem {
+  id: string;
+  text: string;
+}
 
+export interface SocialImpactStageItem {
+  id: string;
+  stage: string;
+  plan: string;
+}
+
+export interface SocialImpactOutcomeItem {
+  id: string;
+  label: string;
+  text: string;
+}
+
+export interface SocialImpactContent {
+  header: {
+    title: string;
+    subtitle: string;
+    proposed_label: string;
+    notice: string;
+  };
+  glance: {
+    label: string;
+    items: SocialImpactGlanceItem[];
+  };
+  commitment: {
+    heading: string;
+    body: string;
+  };
+  program: {
+    heading: string;
+    name: string;
+    background_label: string;
+    background: string;
+    problems_label: string;
+    problems: SocialImpactTextItem[];
+  };
+  objectives: {
+    heading: string;
+    objectives_label: string;
+    objectives: SocialImpactTextItem[];
+    beneficiaries_label: string;
+    beneficiaries: string;
+    planned_size_label: string;
+    planned_size: string;
+  };
+  activities: {
+    heading: string;
+    format: string;
+    stages: SocialImpactStageItem[];
+    facilitator_note: string;
+  };
+  impact: {
+    heading: string;
+    items: SocialImpactOutcomeItem[];
+  };
+  sdgs: {
+    heading: string;
+    badge: string;
+    explanation: string;
+  };
+  sustainability: {
+    heading: string;
+    items: SocialImpactTextItem[];
+    partnership_note: string;
+  };
+}
