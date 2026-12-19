@@ -161,44 +161,6 @@ export const VillageLandscapeSvg: React.FC<VillageLandscapeSvgProps> = ({
 };
 
 /**
- * Scalloped lime half-circles with dark outline on forest green, sitting on a soil-brown band.
- * Used as a clean section divider / bottom edge for light sections.
- */
-export const GroundStripDivider: React.FC<{ className?: string }> = ({ className = '' }) => {
-  const scallopCount = 24;
-  return (
-    <div className={`w-full overflow-hidden leading-none select-none ${className}`} aria-hidden="true">
-      <svg
-        viewBox="0 0 1440 44"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        preserveAspectRatio="none"
-        className="w-full h-9 sm:h-11 block"
-      >
-        {/* Forest green strip */}
-        <rect x="0" y="0" width="1440" height="24" fill="#2E5F36" />
-        {/* Scalloped lime half-circles */}
-        {Array.from({ length: scallopCount }).map((_, idx) => {
-          const x = idx * 60;
-          return (
-            <path
-              key={idx}
-              d={`M${x} 24 A30 20 0 0 1 ${x + 60} 24 Z`}
-              fill="#8FD14F"
-              stroke="#2B1D13"
-              strokeWidth="2"
-            />
-          );
-        })}
-        {/* Soil-brown base band */}
-        <rect x="0" y="24" width="1440" height="20" fill="#9C6237" />
-        <line x1="0" y1="24" x2="1440" y2="24" stroke="#2B1D13" strokeWidth="2.5" />
-      </svg>
-    </div>
-  );
-};
-
-/**
  * Film-strip perforation row for the dark Concept 02 section.
  */
 export const FilmStripDivider: React.FC<{ className?: string }> = ({ className = '' }) => {

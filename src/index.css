@@ -680,3 +680,49 @@
   }
 }
 
+/* ═══════════════════════════════════════════════════════════════
+   THE IMAGINERS — RESPONSIVE MEMBER DETAIL MODAL
+   Scoped viewport-aware sizing with 100vh fallback + 100dvh + safe areas
+   ═══════════════════════════════════════════════════════════════ */
+.member-detail-backdrop {
+  box-sizing: border-box;
+  padding:
+    max(16px, env(safe-area-inset-top))
+    max(16px, env(safe-area-inset-right))
+    max(16px, env(safe-area-inset-bottom))
+    max(16px, env(safe-area-inset-left));
+}
+
+.member-detail-dialog {
+  box-sizing: border-box;
+  width: min(100%, calc(100vw - 32px));
+  max-width: 100%;
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .member-detail-dialog {
+    width: min(100%, min(90vw, 680px));
+    max-width: min(90vw, 680px);
+    max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  }
+}
+
+@media (min-width: 1024px) {
+  .member-detail-backdrop {
+    padding:
+      max(24px, env(safe-area-inset-top))
+      max(24px, env(safe-area-inset-right))
+      max(24px, env(safe-area-inset-bottom))
+      max(24px, env(safe-area-inset-left));
+  }
+
+  .member-detail-dialog {
+    width: 100%;
+    max-width: 840px;
+    max-height: calc(100vh - 48px);
+    max-height: calc(100dvh - 48px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  }
+}

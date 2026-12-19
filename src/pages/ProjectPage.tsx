@@ -8,7 +8,6 @@ import { Link } from 'react-router-dom';
 import { Header } from '../components/common/Header';
 import {
   FilmStripDivider,
-  GroundStripDivider,
   VillageLandscapeSvg,
 } from '../components/pitch/VillageMotifs';
 
@@ -195,7 +194,6 @@ export const ProjectPage: React.FC = () => {
 
           <div className="mt-8 sm:mt-10 w-full">
             <VillageLandscapeSvg variant="hero" driftClouds />
-            <GroundStripDivider />
           </div>
         </section>
 
@@ -247,8 +245,6 @@ export const ProjectPage: React.FC = () => {
             </div>
           </div>
         </section>
-
-        <GroundStripDivider />
 
         {/* 3. BRAND (Gruvygroov + SWO + Identified problem) */}
         <section
@@ -397,8 +393,6 @@ export const ProjectPage: React.FC = () => {
           </div>
         </section>
 
-        <GroundStripDivider />
-
         {/* 5. CONTENT DIRECTION */}
         <section
           id="content-direction"
@@ -490,8 +484,6 @@ export const ProjectPage: React.FC = () => {
             </div>
           </div>
         </section>
-
-        <GroundStripDivider />
 
         {/* 6. CONCEPT 01 (Light Paper Section + Horizontal Timeline) */}
         <section
@@ -831,7 +823,6 @@ export const ProjectPage: React.FC = () => {
 
           <div className="mt-10 w-full">
             <VillageLandscapeSvg variant="closing" />
-            <GroundStripDivider />
           </div>
         </section>
       </main>

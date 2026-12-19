@@ -57,6 +57,12 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   const [aspectRatio, setAspectRatio] = useState(expectedRatio);
   const [isPortrait, setIsPortrait] = useState(() => isPortraitRatioString(expectedRatio));
 
+  // Keep each player instance independently anchored to its own expectedRatio prop
+  useEffect(() => {
+    setAspectRatio(expectedRatio);
+    setIsPortrait(isPortraitRatioString(expectedRatio));
+  }, [expectedRatio]);
+
   // Keep native video element muted state synced with default muted = true
   useEffect(() => {
     const video = videoRef.current;
@@ -256,8 +262,8 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
     <div
       className={
         isPortrait
-          ? 'w-full max-w-[360px] mx-auto lg:mx-0 flex flex-col gap-3'
-          : 'w-full max-w-[960px] flex flex-col gap-3'
+          ? 'w-full max-w-[360px] mx-auto flex flex-col gap-3'
+          : 'w-full max-w-[960px] mx-auto flex flex-col gap-3'
       }
     >
       {/* Video Frame */}
