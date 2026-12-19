@@ -70,9 +70,6 @@ export const PortfolioPage: React.FC = () => {
           >
             Portfolio
           </h1>
-          <p className="mt-3 font-body text-[1.125rem] sm:text-xl leading-[1.55] text-[#4A3222] max-w-[60ch]">
-            Two videos made for Gruvygroov.
-          </p>
         </section>
 
         {/* Entry 1: Portrait (player left max-w 360px, text right) */}
@@ -172,7 +169,7 @@ export const PortfolioPage: React.FC = () => {
         {/* Footer note */}
         <div className="w-full max-w-[1160px] mx-auto px-5 sm:px-8 pb-12 pt-4">
           <p className="font-body text-sm sm:text-base font-medium text-[#6B5645]">
-            Made by IMAGINIV for Gruvygroov.
+            Made by IMAGINIV.
           </p>
         </div>
 
