@@ -147,14 +147,14 @@ export const BannerSection: React.FC<BannerSectionProps> = ({
               Imaginiv
             </h1>
 
-            {/* Subtitle: Narrative Craft */}
+            {/* Subtitle: Ideas Into Stories */}
             <h2 className="text-xs sm:text-lg lg:text-2xl text-[#FFDE9E] font-display leading-snug mb-1.5 sm:mb-3 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">
-              Narrative Craft &amp; Tactile Visual Production
+              Ideas Into Stories. Stories Into Art.
             </h2>
 
             {/* Description Paragraph in Warm Light Cream */}
-            <p className="text-xs sm:text-sm lg:text-base text-[#FDF0DE] font-medium leading-relaxed drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] max-w-xl line-clamp-2 sm:line-clamp-none">
-              Welcome to our creative studio. Imaginiv is a multidisciplinary agency where narrative craft, tactile visual production, and forward-thinking media come together under one collaborative roof.
+            <p className="text-xs sm:text-sm lg:text-base text-[#FDF0DE] font-medium leading-relaxed drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] max-w-xl">
+              We are a creative agency driven by imagination, storytelling, and visual exploration. From developing concepts to producing compelling visual content, we turn ideas into meaningful creative works that connect brands with their audiences.
             </p>
           </div>
         </div>

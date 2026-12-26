@@ -7,30 +7,39 @@ import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Header } from '../components/common/Header';
 import { VideoPlayer } from '../components/portfolio/VideoPlayer';
+import { SubtitleTrack } from '../utils/vttUtils';
 
 /**
- * Signed video URLs kept verbatim so they are easy to replace later.
+ * Portfolio video sources.
+ *
+ * video_1 (Coffee Storytelling) uses the permanent public Supabase Storage URL.
+ * NOTE: The "portfolio" bucket in Supabase project yjrdbggomigcotijziqf must have
+ * "Public bucket" enabled in Storage settings for /object/public/ to serve the MP4.
+ *
+ * video_2 (Cinematic Coffee Experience) is intentionally preserved verbatim because
+ * its existing signed URL currently streams HTTP 206 Partial Content (expires 2031-12-18).
  */
 export const VIDEO_SOURCES = {
   /**
    * Coffee Storytelling (Portrait 9:16).
-   * Verified via ffprobe: output 002.mp4 is 1080x1920 (portrait, 92.63s).
-   * Signed URL preserved verbatim.
+   * Verified object path: portfolio/video/output 002.mp4 (URL-encoded as output%20002.mp4).
    */
   video_1: {
     label: 'output 002',
     expected_ratio: '9 / 16',
-    src: 'https://yjrdbggomigcotijziqf.supabase.co/storage/v1/object/sign/portfolio/video/output%20002.mp4?token=eyJraWQiOiJlM2NhZGZhYy1lYzRmLTQ5NjQtOGIzOC1kZDQ1ZDU2YWQ2ODIiLCJhbGciOiJIUzUxMiJ9.eyJ1cmwiOiJwb3J0Zm9saW8vdmlkZW8vb3V0cHV0IDAwMi5tcDQiLCJzY29wZSI6ImRvd25sb2FkIiwiaWF0IjoxNzk3Njg3NzU2LCJleHAiOjE3OTgxMTk3NTZ9.K7voIl6YxN1lw6eI9Av6ddeWAgYM6FaULAKUUpfSUr0xFAL438WrnXuoeC6bc-yropqZaexrB1JfS3dz5ygXRg',
+    src: 'https://yjrdbggomigcotijziqf.supabase.co/storage/v1/object/public/portfolio/video/output%20002.mp4',
+    subtitleTracks: [] as readonly SubtitleTrack[],
   },
   /**
    * Cinematic Coffee Experience (Landscape 16:9).
    * Verified via ffprobe: output 001.mp4 is 1920x1080 (landscape, 54.53s).
-   * Signed URL preserved verbatim.
+   * Preserved verbatim so this working video continues playing uninterrupted.
    */
   video_2: {
     label: 'output 001',
     expected_ratio: '16 / 9',
     src: 'https://yjrdbggomigcotijziqf.supabase.co/storage/v1/object/sign/portfolio/video/output%20001.mp4?token=eyJraWQiOiJlM2NhZGZhYy1lYzRmLTQ5NjQtOGIzOC1kZDQ1ZDU2YWQ2ODIiLCJhbGciOiJIUzUxMiJ9.eyJ1cmwiOiJwb3J0Zm9saW8vdmlkZW8vb3V0cHV0IDAwMS5tcDQiLCJzY29wZSI6ImRvd25sb2FkIiwiaWF0IjoxNzk3Njg3NzQyLCJleHAiOjE5NTUzNjc3NDJ9.zByWzLcOR_sx_sQON2ztyCNnrZtbL1noqGGdR6r7NOiO5UDRDJEf1w5WaNlgR3NyoCYUdRZmcY_PJRjG0neAYA',
+    subtitleTracks: [] as readonly SubtitleTrack[],
   },
 } as const;
 
@@ -110,6 +119,7 @@ export const PortfolioPage: React.FC = () => {
                 src={VIDEO_SOURCES.video_1.src}
                 title="Coffee Storytelling"
                 expectedRatio={VIDEO_SOURCES.video_1.expected_ratio}
+                subtitleTracks={VIDEO_SOURCES.video_1.subtitleTracks}
               />
             </div>
 
@@ -139,6 +149,7 @@ export const PortfolioPage: React.FC = () => {
                 src={VIDEO_SOURCES.video_2.src}
                 title="Cinematic Coffee Experience"
                 expectedRatio={VIDEO_SOURCES.video_2.expected_ratio}
+                subtitleTracks={VIDEO_SOURCES.video_2.subtitleTracks}
               />
             </div>
 

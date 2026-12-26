@@ -3,15 +3,61 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import {
+  Play,
+  Pause,
+  Volume2,
+  VolumeX,
+  Volume1,
+  Maximize,
+  Minimize,
+  RotateCcw,
+  Upload,
+  Check,
+  AlertCircle,
+  ChevronDown,
+  ChevronUp,
+} from 'lucide-react';
+import { authService } from '../../services/authService';
+import {
+  buildVideoDiagnosticReport,
+  getVisitorErrorMessage,
+  probeVideoUrl,
+  VideoDiagnosticReport,
+  VideoHttpProbeResult,
+} from '../../utils/videoDiagnostics';
+import {
+  findActiveCueText,
+  parseWebVtt,
+  SubtitleCue,
+  SubtitleTrack,
+} from '../../utils/vttUtils';
 
 export interface VideoPlayerProps {
   src: string;
   title: string;
   expectedRatio: string;
+  subtitleTracks?: readonly SubtitleTrack[];
 }
 
 const SINGLE_PLAY_EVENT = 'imaginiv:portfolio-video-play';
+const PLAYBACK_RATES = [0.5, 0.75, 1, 1.25, 1.5, 2] as const;
+
+type FullscreenDocument = Document & {
+  webkitFullscreenElement?: Element | null;
+  webkitExitFullscreen?: () => Promise<void> | void;
+};
+
+type FullscreenElement = HTMLDivElement & {
+  webkitRequestFullscreen?: () => Promise<void> | void;
+};
+
+type IosVideoElement = HTMLVideoElement & {
+  webkitEnterFullscreen?: () => void;
+  webkitExitFullscreen?: () => void;
+  webkitDisplayingFullscreen?: boolean;
+};
 
 function formatTime(seconds: number): string {
   if (!Number.isFinite(seconds) || seconds < 0) return '--:--';
@@ -23,7 +69,13 @@ function formatTime(seconds: number): string {
 
 function parseRatioValue(ratio: string): number | null {
   const parts = ratio.split('/').map((part) => Number.parseFloat(part.trim()));
-  if (parts.length === 2 && Number.isFinite(parts[0]) && Number.isFinite(parts[1]) && parts[0] > 0 && parts[1] > 0) {
+  if (
+    parts.length === 2 &&
+    Number.isFinite(parts[0]) &&
+    Number.isFinite(parts[1]) &&
+    parts[0] > 0 &&
+    parts[1] > 0
+  ) {
     return parts[0] / parts[1];
   }
   return null;
@@ -38,42 +90,253 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   src,
   title,
   expectedRatio,
+  subtitleTracks = [],
 }) => {
   const instanceId = useId();
+  const shellRef = useRef<HTMLDivElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const speedMenuRef = useRef<HTMLDivElement | null>(null);
+  const ccMenuRef = useRef<HTMLDivElement | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
   const isSeekingRef = useRef(false);
   const isLoadedRef = useRef(false);
+  const createdBlobUrlsRef = useRef<string[]>([]);
 
+  // Playback & loading state
   const [isLoaded, setIsLoaded] = useState(false);
   const [hasMetadata, setHasMetadata] = useState(false);
   const [isBuffering, setIsBuffering] = useState(false);
-  const [hasError, setHasError] = useState(false);
-
   const [isPlaying, setIsPlaying] = useState(false);
+  const [autoplayNotice, setAutoplayNotice] = useState<string | null>(null);
+
+  // Error & diagnostics state
+  const [hasError, setHasError] = useState(false);
+  const [visitorError, setVisitorError] = useState<string>('This video couldn’t be loaded.');
+  const [diagnosticReport, setDiagnosticReport] = useState<VideoDiagnosticReport | null>(null);
+  const [showDiagnostics, setShowDiagnostics] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  // Audio, time & speed state
   const [isMuted, setIsMuted] = useState(true);
+  const [volume, setVolume] = useState(1);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState<number>(NaN);
+  const [playbackRate, setPlaybackRate] = useState<number>(1);
+  const [speedMenuOpen, setSpeedMenuOpen] = useState(false);
+
+  // Fullscreen state (native API, iOS native video, or CSS fallback)
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isFallbackFullscreen, setIsFallbackFullscreen] = useState(false);
+  const [isNativeIosFullscreen, setIsNativeIosFullscreen] = useState(false);
+
+  // Subtitle / CC state
+  const [localTracks, setLocalTracks] = useState<SubtitleTrack[]>([]);
+  const [activeTrackId, setActiveTrackId] = useState<string | null>(() => {
+    const defaultTrack = subtitleTracks.find((t) => t.isDefault);
+    return defaultTrack ? defaultTrack.id : null;
+  });
+  const [ccMenuOpen, setCcMenuOpen] = useState(false);
+  const [trackCues, setTrackCues] = useState<SubtitleCue[]>([]);
+  const [trackBlobUrl, setTrackBlobUrl] = useState<string | null>(null);
+  const [subtitleStatus, setSubtitleStatus] = useState<string | null>(null);
 
   const [aspectRatio, setAspectRatio] = useState(expectedRatio);
   const [isPortrait, setIsPortrait] = useState(() => isPortraitRatioString(expectedRatio));
 
-  // Keep each player instance independently anchored to its own expectedRatio prop
+  const allTracks = useMemo(
+    () => [...subtitleTracks, ...localTracks],
+    [subtitleTracks, localTracks]
+  );
+  const activeTrack = useMemo(
+    () => allTracks.find((t) => t.id === activeTrackId) ?? null,
+    [allTracks, activeTrackId]
+  );
+
+  // Check verified admin session so diagnostic details are never exposed to anonymous visitors
+  useEffect(() => {
+    let active = true;
+    authService.getSession().then((user) => {
+      if (active) setIsAdmin(Boolean(user));
+    });
+    const unsubscribe = authService.onAuthStateChange((user) => {
+      if (active) setIsAdmin(Boolean(user));
+    });
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, []);
+
+  // Revoke any object URLs created for uploaded or fetched WebVTT blobs on unmount
+  useEffect(() => {
+    return () => {
+      createdBlobUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
+      createdBlobUrlsRef.current = [];
+    };
+  }, []);
+
+  // Anchor player aspect ratio to its prop
   useEffect(() => {
     setAspectRatio(expectedRatio);
     setIsPortrait(isPortraitRatioString(expectedRatio));
   }, [expectedRatio]);
 
-  // Keep native video element muted state synced with default muted = true
+  // Reset transient error/loading state when src changes
   useEffect(() => {
+    isLoadedRef.current = false;
+    setIsLoaded(false);
+    setHasMetadata(false);
+    setIsBuffering(false);
+    setHasError(false);
+    setVisitorError('This video couldn’t be loaded.');
+    setDiagnosticReport(null);
+    setAutoplayNotice(null);
+    setIsPlaying(false);
+    setCurrentTime(0);
+    setDuration(NaN);
+
     const video = videoRef.current;
     if (video) {
-      video.muted = true;
+      video.muted = isMuted;
+      video.volume = volume;
+      video.playbackRate = playbackRate;
     }
+    // Intentionally reset only when src changes
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [src]);
 
-  // Attach native video event listeners and coordinate single-playback across instances
+  // Load and parse active WebVTT track into plain-text cues + same-origin blob URL
+  useEffect(() => {
+    let cancelled = false;
+
+    if (!activeTrack) {
+      setTrackCues([]);
+      setTrackBlobUrl(null);
+      setSubtitleStatus(null);
+      return;
+    }
+
+    (async () => {
+      try {
+        setSubtitleStatus('Loading subtitles…');
+        const response = await fetch(activeTrack.src);
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+        const vttText = await response.text();
+        if (cancelled) return;
+
+        if (!vttText.trim().startsWith('WEBVTT')) {
+          throw new Error('Invalid WebVTT header');
+        }
+
+        const parsed = parseWebVtt(vttText);
+        const blob = new Blob([vttText], { type: 'text/vtt;charset=utf-8' });
+        const blobUrl = URL.createObjectURL(blob);
+        createdBlobUrlsRef.current.push(blobUrl);
+
+        setTrackCues(parsed);
+        setTrackBlobUrl(blobUrl);
+        setSubtitleStatus(
+          parsed.length > 0 ? null : 'Subtitle file loaded, but contains no timed cues.'
+        );
+      } catch (err) {
+        if (cancelled) return;
+        setTrackCues([]);
+        setTrackBlobUrl(null);
+        setSubtitleStatus(
+          `Could not load subtitles (${err instanceof Error ? err.message : 'network error'}).`
+        );
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeTrack]);
+
+  // Sync native <track> mode: hidden in inline/standard FS (custom overlay renders cues cleanly),
+  // showing during iOS native video fullscreen so native captions stay visible.
   useEffect(() => {
     const video = videoRef.current;
+    if (!video || !video.textTracks) return;
+    for (let i = 0; i < video.textTracks.length; i++) {
+      const track = video.textTracks[i];
+      if (activeTrack && trackBlobUrl) {
+        track.mode = isNativeIosFullscreen ? 'showing' : 'hidden';
+      } else {
+        track.mode = 'disabled';
+      }
+    }
+  }, [activeTrack, trackBlobUrl, isNativeIosFullscreen]);
+
+  // Track browser fullscreen events across desktop/Android/iOS
+  useEffect(() => {
+    const doc = document as FullscreenDocument;
+    const handleFsChange = () => {
+      const activeEl = doc.fullscreenElement || doc.webkitFullscreenElement || null;
+      setIsFullscreen(Boolean(activeEl && activeEl === shellRef.current));
+    };
+
+    document.addEventListener('fullscreenchange', handleFsChange);
+    document.addEventListener('webkitfullscreenchange', handleFsChange);
+    return () => {
+      document.removeEventListener('fullscreenchange', handleFsChange);
+      document.removeEventListener('webkitfullscreenchange', handleFsChange);
+    };
+  }, []);
+
+  // Lock body scroll and allow Escape to exit CSS fallback fullscreen
+  useEffect(() => {
+    if (!isFallbackFullscreen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsFallbackFullscreen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isFallbackFullscreen]);
+
+  // Close speed / CC popovers on outside click or Escape
+  useEffect(() => {
+    if (!speedMenuOpen && !ccMenuOpen) return;
+
+    const handlePointerDown = (e: PointerEvent) => {
+      const target = e.target as Node;
+      if (speedMenuOpen && speedMenuRef.current && !speedMenuRef.current.contains(target)) {
+        setSpeedMenuOpen(false);
+      }
+      if (ccMenuOpen && ccMenuRef.current && !ccMenuRef.current.contains(target)) {
+        setCcMenuOpen(false);
+      }
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setSpeedMenuOpen(false);
+        setCcMenuOpen(false);
+      }
+    };
+
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [speedMenuOpen, ccMenuOpen]);
+
+  // Native video event listeners + single-playback coordination
+  useEffect(() => {
+    const video = videoRef.current as IosVideoElement | null;
     if (!video) return;
 
     const handleLoadedMetadata = () => {
@@ -92,12 +355,11 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
       setIsLoaded(true);
       setIsBuffering(false);
       setHasError(false);
+      setDiagnosticReport(null);
     };
 
     const handleWaiting = () => {
-      if (isLoadedRef.current) {
-        setIsBuffering(true);
-      }
+      if (isLoadedRef.current) setIsBuffering(true);
     };
 
     const handleCanPlay = () => {
@@ -106,6 +368,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
 
     const handlePlay = () => {
       setIsPlaying(true);
+      setAutoplayNotice(null);
       window.dispatchEvent(
         new CustomEvent(SINGLE_PLAY_EVENT, { detail: { instanceId } })
       );
@@ -114,6 +377,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
     const handlePlaying = () => {
       setIsPlaying(true);
       setIsBuffering(false);
+      setAutoplayNotice(null);
     };
 
     const handlePause = () => {
@@ -132,19 +396,58 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
       }
     };
 
+    const handleRateChange = () => {
+      setPlaybackRate(video.playbackRate);
+    };
+
+    const handleVolumeChange = () => {
+      setIsMuted(video.muted || video.volume === 0);
+      setVolume(video.volume);
+    };
+
     const handleEnded = () => {
       video.currentTime = 0;
       setCurrentTime(0);
       setIsPlaying(false);
     };
 
+    const handleIosBeginFullscreen = () => {
+      setIsNativeIosFullscreen(true);
+    };
+
+    const handleIosEndFullscreen = () => {
+      setIsNativeIosFullscreen(false);
+    };
+
     const handleError = () => {
+      const mediaError = video.error;
       isLoadedRef.current = false;
       setHasError(true);
       setIsLoaded(false);
       setHasMetadata(false);
       setIsBuffering(false);
       setIsPlaying(false);
+      setVisitorError(getVisitorErrorMessage(mediaError, null));
+
+      // Run lightweight diagnostic probe ONLY after a failure occurs
+      const fallbackProbe: VideoHttpProbeResult = {
+        httpStatus: 'HTTP status unavailable',
+        httpStatusCode: null,
+        contentType: null,
+        storageErrorCode: null,
+        storageErrorMessage: null,
+        networkDetail: 'Checking response diagnostics…',
+      };
+      setDiagnosticReport(
+        buildVideoDiagnosticReport({ title, src, mediaError, probe: fallbackProbe })
+      );
+
+      probeVideoUrl(src).then((probe) => {
+        setVisitorError(getVisitorErrorMessage(mediaError, probe));
+        setDiagnosticReport(
+          buildVideoDiagnosticReport({ title, src, mediaError, probe })
+        );
+      });
     };
 
     const handleOtherVideoPlay = (event: Event) => {
@@ -167,8 +470,12 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
     video.addEventListener('pause', handlePause);
     video.addEventListener('timeupdate', handleTimeUpdate);
     video.addEventListener('durationchange', handleDurationChange);
+    video.addEventListener('ratechange', handleRateChange);
+    video.addEventListener('volumechange', handleVolumeChange);
     video.addEventListener('ended', handleEnded);
     video.addEventListener('error', handleError);
+    video.addEventListener('webkitbeginfullscreen', handleIosBeginFullscreen);
+    video.addEventListener('webkitendfullscreen', handleIosEndFullscreen);
     window.addEventListener(SINGLE_PLAY_EVENT, handleOtherVideoPlay);
     window.addEventListener('pointerup', handleWindowPointerEnd);
     window.addEventListener('pointercancel', handleWindowPointerEnd);
@@ -183,13 +490,17 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
       video.removeEventListener('pause', handlePause);
       video.removeEventListener('timeupdate', handleTimeUpdate);
       video.removeEventListener('durationchange', handleDurationChange);
+      video.removeEventListener('ratechange', handleRateChange);
+      video.removeEventListener('volumechange', handleVolumeChange);
       video.removeEventListener('ended', handleEnded);
       video.removeEventListener('error', handleError);
+      video.removeEventListener('webkitbeginfullscreen', handleIosBeginFullscreen);
+      video.removeEventListener('webkitendfullscreen', handleIosEndFullscreen);
       window.removeEventListener(SINGLE_PLAY_EVENT, handleOtherVideoPlay);
       window.removeEventListener('pointerup', handleWindowPointerEnd);
       window.removeEventListener('pointercancel', handleWindowPointerEnd);
     };
-  }, [instanceId, src]);
+  }, [instanceId, src, title]);
 
   const togglePlay = useCallback(() => {
     const video = videoRef.current;
@@ -198,8 +509,11 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
     if (video.paused || video.ended) {
       const playPromise = video.play();
       if (playPromise && typeof playPromise.catch === 'function') {
-        playPromise.catch(() => {
+        playPromise.catch((err) => {
           setIsPlaying(false);
+          if (err instanceof DOMException && err.name === 'NotAllowedError') {
+            setAutoplayNotice('Playback was blocked by browser policy. Tap play again.');
+          }
         });
       }
     } else {
@@ -211,10 +525,96 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
     const video = videoRef.current;
     if (!video || hasError) return;
 
-    const nextMuted = !video.muted;
-    video.muted = nextMuted;
-    setIsMuted(nextMuted);
+    if (video.muted || video.volume === 0) {
+      video.muted = false;
+      if (video.volume === 0) {
+        video.volume = 1;
+        setVolume(1);
+      }
+      setIsMuted(false);
+    } else {
+      video.muted = true;
+      setIsMuted(true);
+    }
   }, [hasError]);
+
+  const handleVolumeChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const nextVol = Number.parseFloat(event.target.value);
+    if (!Number.isFinite(nextVol)) return;
+    const clamped = Math.min(1, Math.max(0, nextVol));
+    setVolume(clamped);
+    const video = videoRef.current;
+    if (video) {
+      video.volume = clamped;
+      video.muted = clamped === 0;
+    }
+    setIsMuted(clamped === 0);
+  };
+
+  const handleSelectSpeed = (rate: number) => {
+    const video = videoRef.current;
+    if (video) {
+      video.playbackRate = rate;
+    }
+    setPlaybackRate(rate);
+    setSpeedMenuOpen(false);
+  };
+
+  const toggleFullscreen = useCallback(async () => {
+    const doc = document as FullscreenDocument;
+    const shell = shellRef.current as FullscreenElement | null;
+    const video = videoRef.current as IosVideoElement | null;
+    if (!shell || !video) return;
+
+    // Exit active fullscreen
+    if (isFallbackFullscreen) {
+      setIsFallbackFullscreen(false);
+      return;
+    }
+
+    if (doc.fullscreenElement || doc.webkitFullscreenElement) {
+      try {
+        if (doc.exitFullscreen) {
+          await doc.exitFullscreen();
+        } else if (doc.webkitExitFullscreen) {
+          await doc.webkitExitFullscreen();
+        }
+      } catch {
+        setIsFullscreen(false);
+      }
+      return;
+    }
+
+    // Standard Fullscreen API on player wrapper (keeps custom controls & subtitles!)
+    if (typeof shell.requestFullscreen === 'function') {
+      try {
+        await shell.requestFullscreen();
+        return;
+      } catch {
+        // Fall through to vendor / native / fallback modes
+      }
+    } else if (typeof shell.webkitRequestFullscreen === 'function') {
+      try {
+        await shell.webkitRequestFullscreen();
+        return;
+      } catch {
+        // Fall through to native / fallback modes
+      }
+    }
+
+    // iOS Safari native video fullscreen (switches <track> to showing automatically)
+    if (typeof video.webkitEnterFullscreen === 'function') {
+      try {
+        video.webkitEnterFullscreen();
+        return;
+      } catch {
+        // Fall through to CSS fallback fullscreen
+      }
+    }
+
+    // Reliable fallback fullscreen inside viewport (preserves layout on exit)
+    setIsFallbackFullscreen(true);
+  }, [isFallbackFullscreen]);
 
   const handleSeekStart = () => {
     isSeekingRef.current = true;
@@ -239,6 +639,9 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
     if (!video) return;
     isLoadedRef.current = false;
     setHasError(false);
+    setDiagnosticReport(null);
+    setShowDiagnostics(false);
+    setAutoplayNotice(null);
     setIsLoaded(false);
     setHasMetadata(false);
     setIsBuffering(false);
@@ -246,34 +649,139 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
     setCurrentTime(0);
     setDuration(NaN);
     video.muted = isMuted;
+    video.volume = volume;
+    video.playbackRate = playbackRate;
     video.load();
   };
 
+  const handleLocalVttUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+
+    const blobUrl = URL.createObjectURL(file);
+    createdBlobUrlsRef.current.push(blobUrl);
+    const id = `local-${Date.now()}`;
+    const cleanLabel = file.name.replace(/\.vtt$/i, '') || 'Local subtitles';
+
+    const newTrack: SubtitleTrack = {
+      id,
+      label: `${cleanLabel} (local)`,
+      language: 'und',
+      src: blobUrl,
+      isLocal: true,
+    };
+
+    setLocalTracks((prev) => [...prev, newTrack]);
+    setActiveTrackId(id);
+    setCcMenuOpen(false);
+  };
+
+  const handleShellKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    const target = event.target as HTMLElement | null;
+    if (
+      target &&
+      (target.tagName === 'INPUT' ||
+        target.tagName === 'TEXTAREA' ||
+        target.tagName === 'SELECT' ||
+        target.isContentEditable)
+    ) {
+      return;
+    }
+
+    const video = videoRef.current;
+    if (!video || hasError) return;
+
+    switch (event.key.toLowerCase()) {
+      case ' ':
+      case 'k':
+        if (target?.tagName === 'BUTTON') return;
+        event.preventDefault();
+        togglePlay();
+        break;
+      case 'm':
+        event.preventDefault();
+        toggleMute();
+        break;
+      case 'f':
+        event.preventDefault();
+        void toggleFullscreen();
+        break;
+      case 'c':
+        event.preventDefault();
+        if (activeTrackId) {
+          setActiveTrackId(null);
+        } else if (allTracks.length > 0) {
+          setActiveTrackId(allTracks[0].id);
+        } else {
+          setCcMenuOpen((prev) => !prev);
+        }
+        break;
+      case 'arrowleft':
+        event.preventDefault();
+        video.currentTime = Math.max(0, video.currentTime - 5);
+        setCurrentTime(video.currentTime);
+        break;
+      case 'arrowright':
+        event.preventDefault();
+        if (Number.isFinite(video.duration)) {
+          video.currentTime = Math.min(video.duration, video.currentTime + 5);
+          setCurrentTime(video.currentTime);
+        }
+        break;
+      default:
+        break;
+    }
+  };
+
   const safeDuration = Number.isFinite(duration) && duration > 0 ? duration : 0;
-  const progressPct = safeDuration > 0 ? Math.min(100, Math.max(0, (currentTime / safeDuration) * 100)) : 0;
+  const progressPct =
+    safeDuration > 0 ? Math.min(100, Math.max(0, (currentTime / safeDuration) * 100)) : 0;
   const showSkeleton = !isLoaded && !hasError;
   const formattedCurrent = formatTime(currentTime);
   const formattedTotal = formatTime(duration);
   const controlsDisabled = hasError || !hasMetadata;
-
   const numericRatio = parseRatioValue(aspectRatio) ?? (isPortrait ? 9 / 16 : 16 / 9);
+  const activeCueText = useMemo(
+    () => (activeTrack && !isNativeIosFullscreen ? findActiveCueText(trackCues, currentTime) : ''),
+    [activeTrack, isNativeIosFullscreen, trackCues, currentTime]
+  );
+  const isAnyFullscreen = isFullscreen || isFallbackFullscreen;
+  const volumeDisplayPct = isMuted ? 0 : Math.round(volume * 100);
 
   return (
     <div
-      className={
+      ref={shellRef}
+      tabIndex={-1}
+      onKeyDown={handleShellKeyDown}
+      role="region"
+      aria-label={`${title} video player`}
+      className={`portfolio-player-shell outline-none ${
+        isFallbackFullscreen ? 'portfolio-player-fallback-fs' : ''
+      } ${
         isPortrait
-          ? 'w-full max-w-[360px] mx-auto flex flex-col gap-3'
-          : 'w-full max-w-[960px] mx-auto flex flex-col gap-3'
-      }
+          ? 'w-full max-w-[380px] mx-auto flex flex-col gap-2.5'
+          : 'w-full max-w-[960px] mx-auto flex flex-col gap-2.5'
+      }`}
     >
+      {/* Hidden local VTT file picker */}
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept=".vtt,text/vtt"
+        onChange={handleLocalVttUpload}
+        className="sr-only"
+        aria-label="Load local WebVTT subtitle file"
+      />
+
       {/* Video Frame */}
       <div
-        className={`relative rounded-[20px] overflow-hidden bg-[#2B1D13] w-full ${
+        className={`portfolio-player-frame relative rounded-[10px] overflow-hidden bg-[#2B1D13] border border-[rgba(74,50,34,0.22)] w-full ${
           isPortrait ? 'mx-auto' : ''
         }`}
         style={{
           aspectRatio,
-          ...(isPortrait
+          ...(isPortrait && !isAnyFullscreen
             ? {
                 maxHeight: 'min(80vh, 720px)',
                 maxWidth: `min(100%, calc(min(80vh, 720px) * ${numericRatio.toFixed(6)}))`,
@@ -290,174 +798,439 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
           muted
           aria-label={title}
           onClick={togglePlay}
-          className={`w-full h-full object-contain block bg-[#2B1D13] cursor-pointer ${
+          className={`w-full h-full object-contain block bg-[#1C120B] cursor-pointer ${
             hasError ? 'invisible' : 'visible'
           }`}
-        />
+        >
+          {activeTrack && trackBlobUrl && (
+            <track
+              key={trackBlobUrl}
+              kind="subtitles"
+              src={trackBlobUrl}
+              srcLang={activeTrack.language}
+              label={activeTrack.label}
+              default
+            />
+          )}
+        </video>
 
         {/* Initial loading skeleton */}
         {showSkeleton && (
           <div
-            className="absolute inset-0 video-skeleton-surface flex items-center justify-center"
+            className="absolute inset-0 video-skeleton-surface flex flex-col items-center justify-center gap-2 text-[#4A3222]"
             aria-label={`Loading ${title}`}
-          />
+          >
+            <span className="font-mono text-xs tracking-wide opacity-80">
+              Loading video…
+            </span>
+          </div>
         )}
 
-        {/* Subtle buffering shimmer overlay while controls remain usable */}
+        {/* Mid-playback buffering overlay */}
         {isLoaded && isBuffering && !hasError && (
           <div
-            className="absolute inset-0 video-skeleton-overlay pointer-events-none"
-            aria-hidden="true"
-          />
+            className="absolute inset-0 video-skeleton-overlay pointer-events-none flex items-center justify-center"
+            aria-live="polite"
+          >
+            <span className="px-3 py-1 rounded bg-[#1C120B]/85 text-[#F4ECDD] font-mono text-xs">
+              Buffering…
+            </span>
+          </div>
         )}
 
-        {/* Centered large round play button when loaded and paused */}
+        {/* Synchronized custom WebVTT subtitle overlay */}
+        {activeCueText && !hasError && !isNativeIosFullscreen && (
+          <div
+            className="absolute bottom-3 left-3 right-3 sm:bottom-5 sm:left-6 sm:right-6 flex justify-center pointer-events-none text-center z-10"
+            aria-live="off"
+          >
+            <span className="portfolio-subtitle-cue font-body font-medium max-w-[92%]">
+              {activeCueText}
+            </span>
+          </div>
+        )}
+
+        {/* Centered play button when loaded and paused */}
         {isLoaded && !isPlaying && !hasError && (
           <button
             type="button"
             onClick={togglePlay}
-            aria-label="Play"
-            className="absolute inset-0 m-auto w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-full bg-[#FBF6EA]/95 text-[#2B1D13] border-2 border-[#2B1D13] flex items-center justify-center hover:scale-105 active:scale-95 transition-transform duration-150 cursor-pointer focus-visible:outline-[3px] focus-visible:outline-[#F0CF86] focus-visible:outline-offset-2"
+            aria-label={`Play ${title}`}
+            className="absolute inset-0 m-auto w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-[#FBF6EA]/95 text-[#2B1D13] border border-[#2B1D13]/80 flex items-center justify-center hover:bg-[#F4ECDD] transition-colors cursor-pointer focus-visible:outline-[3px] focus-visible:outline-[#F0CF86] focus-visible:outline-offset-2"
           >
-            <svg
-              className="w-7 h-7 sm:w-8 sm:h-8 ml-0.5"
-              viewBox="0 0 24 24"
-              fill="currentColor"
-              aria-hidden="true"
-            >
-              <path d="M8 5.5v13l10.5-6.5L8 5.5z" />
-            </svg>
+            <Play className="w-6 h-6 sm:w-7 sm:h-7 ml-0.5 fill-current" strokeWidth={1.5} />
           </button>
         )}
 
-        {/* Error state inside frame */}
+        {/* Visitor Error Overlay (no tokens, secrets, or sensitive URLs) */}
         {hasError && (
-          <div className="absolute inset-0 bg-[#2B1D13] text-[#F4ECDD] p-6 flex flex-col items-center justify-center text-center gap-4">
-            <p className="font-body text-base font-medium max-w-[30ch]">
-              This video couldn’t be loaded.
-            </p>
-            <button
-              type="button"
-              onClick={handleRetry}
-              className="min-h-[44px] px-5 py-2.5 rounded-full bg-[#FBF6EA] text-[#2B1D13] font-body text-sm font-semibold hover:bg-[#EBE0CB] transition-colors cursor-pointer focus-visible:outline-[3px] focus-visible:outline-[#F0CF86] focus-visible:outline-offset-2"
-            >
-              Try again
-            </button>
+          <div
+            role="alert"
+            className="absolute inset-0 bg-[#2B1D13] text-[#F4ECDD] p-5 sm:p-7 flex flex-col items-center justify-center text-center gap-4 overflow-y-auto"
+          >
+            <AlertCircle className="w-7 h-7 text-[#D9772F] shrink-0" strokeWidth={1.75} />
+            <div className="space-y-1.5 max-w-[34ch]">
+              <p className="font-display font-semibold text-lg leading-snug text-[#FBF6EA]">
+                Unable to play video
+              </p>
+              <p className="font-body text-sm leading-relaxed text-[#E2D5BE]">
+                {visitorError}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={handleRetry}
+                className="min-h-[40px] px-4 py-2 rounded-[6px] bg-[#FBF6EA] text-[#2B1D13] font-body text-sm font-semibold inline-flex items-center gap-2 hover:bg-[#EBE0CB] transition-colors cursor-pointer focus-visible:outline-[3px] focus-visible:outline-[#F0CF86] focus-visible:outline-offset-2"
+              >
+                <RotateCcw className="w-4 h-4" strokeWidth={2} />
+                <span>Retry</span>
+              </button>
+
+              {isAdmin && diagnosticReport && (
+                <button
+                  type="button"
+                  onClick={() => setShowDiagnostics((prev) => !prev)}
+                  className="min-h-[40px] px-3 py-2 rounded-[6px] border border-[#F4ECDD]/35 text-[#F4ECDD] font-body text-xs font-medium inline-flex items-center gap-1.5 hover:bg-[#3A271A] transition-colors cursor-pointer focus-visible:outline-[3px] focus-visible:outline-[#F0CF86] focus-visible:outline-offset-2"
+                >
+                  <span>Diagnostics</span>
+                  {showDiagnostics ? (
+                    <ChevronUp className="w-3.5 h-3.5" />
+                  ) : (
+                    <ChevronDown className="w-3.5 h-3.5" />
+                  )}
+                </button>
+              )}
+            </div>
           </div>
         )}
       </div>
 
-      {/* Controls Bar directly below video */}
+      {/* Autoplay restriction notice */}
+      {autoplayNotice && !hasError && (
+        <p className="text-xs text-[#7A3216] font-body px-1 text-left" role="status">
+          {autoplayNotice}
+        </p>
+      )}
+
+      {/* Administrator-only Diagnostics Drawer */}
+      {hasError && isAdmin && showDiagnostics && diagnosticReport && (
+        <div
+          className="w-full rounded-[8px] bg-[#FBF6EA] border border-[rgba(122,50,22,0.28)] p-4 text-left font-body text-xs text-[#2B1D13] space-y-2"
+          aria-label="Administrator video diagnostics"
+        >
+          <p className="font-mono text-[11px] font-semibold text-[#7A3216]">
+            Administrator diagnostics
+          </p>
+          <dl className="grid grid-cols-1 gap-1.5 break-words">
+            <div>
+              <dt className="font-semibold text-[#6B5645] inline">Video title: </dt>
+              <dd className="inline">{diagnosticReport.title}</dd>
+            </div>
+            <div>
+              <dt className="font-semibold text-[#6B5645] inline">Source path: </dt>
+              <dd className="inline font-mono text-[11px]">{diagnosticReport.sanitizedPath}</dd>
+            </div>
+            <div>
+              <dt className="font-semibold text-[#6B5645] inline">HTTP status: </dt>
+              <dd className="inline font-mono text-[11px]">{diagnosticReport.httpStatus}</dd>
+            </div>
+            <div>
+              <dt className="font-semibold text-[#6B5645] inline">MediaError code: </dt>
+              <dd className="inline font-mono text-[11px]">
+                {diagnosticReport.mediaErrorCode} ({diagnosticReport.mediaErrorName})
+              </dd>
+            </div>
+            <div>
+              <dt className="font-semibold text-[#6B5645] inline">MediaError message: </dt>
+              <dd className="inline">{diagnosticReport.mediaErrorMessage}</dd>
+            </div>
+            <div>
+              <dt className="font-semibold text-[#6B5645] inline">Network details: </dt>
+              <dd className="inline">{diagnosticReport.networkDetails}</dd>
+            </div>
+            <div>
+              <dt className="font-semibold text-[#6B5645] inline">Browser compatibility: </dt>
+              <dd className="inline font-mono text-[11px]">
+                {diagnosticReport.browserCompatibility}
+              </dd>
+            </div>
+            <div>
+              <dt className="font-semibold text-[#6B5645] inline">Timestamp: </dt>
+              <dd className="inline font-mono text-[11px]">{diagnosticReport.timestampIso}</dd>
+            </div>
+            <div className="pt-1 border-t border-[rgba(74,50,34,0.16)]">
+              <dt className="font-semibold text-[#7A3216] inline">Suggested action: </dt>
+              <dd className="inline">{diagnosticReport.suggestedAction}</dd>
+            </div>
+          </dl>
+        </div>
+      )}
+
+      {/* Subtitle status note (if a loaded track failed or is empty) */}
+      {subtitleStatus && !hasError && (
+        <p className="text-xs text-[#6B5645] font-body px-1 text-left" role="status">
+          {subtitleStatus}
+        </p>
+      )}
+
+      {/* Integrated Controls Bar directly below video */}
       <div
-        className="w-full rounded-[14px] bg-[#FBF6EA] border border-[rgba(122,50,22,0.18)] px-2.5 sm:px-3.5 py-2 flex items-center gap-2 sm:gap-3"
+        className="portfolio-player-controls w-full rounded-[8px] bg-[#FBF6EA] border border-[rgba(74,50,34,0.2)] px-2.5 sm:px-3 py-2 flex flex-col gap-1.5"
         aria-busy={!hasMetadata && !hasError ? 'true' : undefined}
       >
         {!hasMetadata && !hasError ? (
-          <div className="w-full flex items-center gap-3 py-1.5" aria-hidden="true">
-            <div className="w-10 h-10 rounded-full video-skeleton-surface shrink-0" />
-            <div className="w-10 h-3.5 rounded-full video-skeleton-surface shrink-0" />
-            <div className="flex-1 h-2.5 rounded-full video-skeleton-surface" />
-            <div className="w-10 h-3.5 rounded-full video-skeleton-surface shrink-0" />
-            <div className="w-10 h-10 rounded-full video-skeleton-surface shrink-0" />
+          <div className="w-full flex items-center gap-2.5 py-1" aria-hidden="true">
+            <div className="w-9 h-9 rounded-[6px] video-skeleton-surface shrink-0" />
+            <div className="w-10 h-3 rounded video-skeleton-surface shrink-0" />
+            <div className="flex-1 h-2 rounded video-skeleton-surface" />
+            <div className="w-10 h-3 rounded video-skeleton-surface shrink-0" />
+            <div className="w-9 h-9 rounded-[6px] video-skeleton-surface shrink-0" />
           </div>
         ) : (
           <>
-            {/* Play / Pause Button */}
-            <button
-              type="button"
-              onClick={togglePlay}
-              disabled={controlsDisabled}
-              aria-label={isPlaying ? 'Pause' : 'Play'}
-              className="w-11 h-11 rounded-full bg-[#2E5F36] text-[#FBF6EA] hover:bg-[#234A2A] disabled:opacity-45 disabled:cursor-not-allowed flex items-center justify-center shrink-0 transition-colors cursor-pointer focus-visible:outline-[3px] focus-visible:outline-[#2E5F36] focus-visible:outline-offset-2"
-            >
-              {isPlaying ? (
-                <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <rect x="6.5" y="5" width="4" height="14" rx="1" />
-                  <rect x="13.5" y="5" width="4" height="14" rx="1" />
-                </svg>
-              ) : (
-                <svg className="w-5 h-5 ml-0.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M8 5.5v13l10.5-6.5L8 5.5z" />
-                </svg>
-              )}
-            </button>
+            {/* Row 1: Seek timeline */}
+            <div className="w-full flex items-center gap-2">
+              <span className="portfolio-ctrl-text font-mono text-[11px] sm:text-xs font-medium text-[#2B1D13] tabular-nums min-w-[2.4rem] text-left shrink-0">
+                {formattedCurrent}
+              </span>
 
-            {/* Current Time */}
-            <span className="font-mono text-xs sm:text-sm font-medium text-[#2B1D13] tabular-nums min-w-[2.75rem] text-center shrink-0">
-              {formattedCurrent}
-            </span>
+              <div className="flex-1 min-w-0 flex items-center">
+                <input
+                  type="range"
+                  min={0}
+                  max={safeDuration || 0}
+                  step={0.1}
+                  value={Math.min(currentTime, safeDuration || 0)}
+                  disabled={controlsDisabled}
+                  aria-label="Seek timeline"
+                  aria-valuetext={`${formattedCurrent} of ${formattedTotal}`}
+                  onPointerDown={handleSeekStart}
+                  onPointerUp={handleSeekEnd}
+                  onPointerCancel={handleSeekEnd}
+                  onMouseDown={handleSeekStart}
+                  onMouseUp={handleSeekEnd}
+                  onTouchStart={handleSeekStart}
+                  onTouchEnd={handleSeekEnd}
+                  onBlur={handleSeekEnd}
+                  onChange={handleSeekChange}
+                  style={{ ['--progress' as string]: `${progressPct}%` }}
+                  className="video-seek-input"
+                />
+              </div>
 
-            {/* Seek Bar */}
-            <div className="flex-1 min-w-0 flex items-center">
-              <input
-                type="range"
-                min={0}
-                max={safeDuration || 0}
-                step={0.1}
-                value={Math.min(currentTime, safeDuration || 0)}
-                disabled={controlsDisabled}
-                aria-label="Seek"
-                aria-valuetext={`${formattedCurrent} of ${formattedTotal}`}
-                onPointerDown={handleSeekStart}
-                onPointerUp={handleSeekEnd}
-                onPointerCancel={handleSeekEnd}
-                onMouseDown={handleSeekStart}
-                onMouseUp={handleSeekEnd}
-                onTouchStart={handleSeekStart}
-                onTouchEnd={handleSeekEnd}
-                onBlur={handleSeekEnd}
-                onChange={handleSeekChange}
-                style={{ ['--progress' as string]: `${progressPct}%` }}
-                className="video-seek-input"
-              />
+              <span className="portfolio-ctrl-muted font-mono text-[11px] sm:text-xs font-medium text-[#6B5645] tabular-nums min-w-[2.4rem] text-right shrink-0">
+                {formattedTotal}
+              </span>
             </div>
 
-            {/* Total Duration */}
-            <span className="font-mono text-xs sm:text-sm font-medium text-[#6B5645] tabular-nums min-w-[2.75rem] text-center shrink-0">
-              {formattedTotal}
-            </span>
+            {/* Row 2: Play/Pause, Mute & Volume, Speed, CC, Fullscreen */}
+            <div className="w-full flex items-center justify-between gap-2 flex-wrap">
+              <div className="flex items-center gap-1.5 sm:gap-2">
+                {/* Play / Pause */}
+                <button
+                  type="button"
+                  onClick={togglePlay}
+                  disabled={controlsDisabled}
+                  aria-label={isPlaying ? 'Pause' : 'Play'}
+                  className="w-10 h-10 rounded-[6px] bg-[#2E5F36] text-[#FBF6EA] hover:bg-[#234A2A] disabled:opacity-45 disabled:cursor-not-allowed inline-flex items-center justify-center shrink-0 transition-colors cursor-pointer focus-visible:outline-[3px] focus-visible:outline-[#2E5F36] focus-visible:outline-offset-2"
+                >
+                  {isPlaying ? (
+                    <Pause className="w-4 h-4 fill-current" strokeWidth={1.75} />
+                  ) : (
+                    <Play className="w-4 h-4 ml-0.5 fill-current" strokeWidth={1.75} />
+                  )}
+                </button>
 
-            {/* Mute / Unmute Button */}
-            <button
-              type="button"
-              onClick={toggleMute}
-              disabled={controlsDisabled}
-              aria-label={isMuted ? 'Unmute' : 'Mute'}
-              aria-pressed={isMuted}
-              className="w-11 h-11 rounded-full border border-[rgba(122,50,22,0.22)] bg-[#F4ECDD] text-[#2B1D13] hover:bg-[#EBE0CB] disabled:opacity-45 disabled:cursor-not-allowed flex items-center justify-center shrink-0 transition-colors cursor-pointer focus-visible:outline-[3px] focus-visible:outline-[#2E5F36] focus-visible:outline-offset-2"
-            >
-              {isMuted ? (
-                <svg
-                  className="w-5 h-5"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
+                {/* Mute / Unmute */}
+                <button
+                  type="button"
+                  onClick={toggleMute}
+                  disabled={controlsDisabled}
+                  aria-label={isMuted ? 'Unmute' : 'Mute'}
+                  aria-pressed={isMuted}
+                  className="portfolio-ctrl-btn w-10 h-10 rounded-[6px] border border-[rgba(74,50,34,0.2)] bg-[#F4ECDD] text-[#2B1D13] hover:bg-[#EBE0CB] disabled:opacity-45 disabled:cursor-not-allowed inline-flex items-center justify-center shrink-0 transition-colors cursor-pointer focus-visible:outline-[3px] focus-visible:outline-[#2E5F36] focus-visible:outline-offset-2"
                 >
-                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-                  <line x1="23" y1="9" x2="17" y2="15" />
-                  <line x1="17" y1="9" x2="23" y2="15" />
-                </svg>
-              ) : (
-                <svg
-                  className="w-5 h-5"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
+                  {isMuted ? (
+                    <VolumeX className="w-4 h-4" strokeWidth={1.9} />
+                  ) : volume < 0.5 ? (
+                    <Volume1 className="w-4 h-4" strokeWidth={1.9} />
+                  ) : (
+                    <Volume2 className="w-4 h-4" strokeWidth={1.9} />
+                  )}
+                </button>
+
+                {/* Volume slider (hidden on very narrow portrait width to avoid crowding) */}
+                {!isPortrait && (
+                  <input
+                    type="range"
+                    min={0}
+                    max={1}
+                    step={0.05}
+                    value={isMuted ? 0 : volume}
+                    disabled={controlsDisabled}
+                    onChange={handleVolumeChange}
+                    aria-label="Volume"
+                    style={{ ['--vol-progress' as string]: `${volumeDisplayPct}%` }}
+                    className="video-volume-input hidden sm:block"
+                  />
+                )}
+              </div>
+
+              <div className="flex items-center gap-1.5 sm:gap-2">
+                {/* Playback Speed selector */}
+                <div ref={speedMenuRef} className="relative">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSpeedMenuOpen((prev) => !prev);
+                      setCcMenuOpen(false);
+                    }}
+                    disabled={controlsDisabled}
+                    aria-label={`Playback speed ${playbackRate}x`}
+                    aria-expanded={speedMenuOpen}
+                    aria-haspopup="menu"
+                    className="portfolio-ctrl-btn h-10 px-2.5 rounded-[6px] border border-[rgba(74,50,34,0.2)] bg-[#F4ECDD] text-[#2B1D13] hover:bg-[#EBE0CB] disabled:opacity-45 disabled:cursor-not-allowed font-mono text-xs font-semibold tabular-nums inline-flex items-center justify-center shrink-0 transition-colors cursor-pointer focus-visible:outline-[3px] focus-visible:outline-[#2E5F36] focus-visible:outline-offset-2"
+                  >
+                    {playbackRate}x
+                  </button>
+
+                  {speedMenuOpen && (
+                    <div
+                      role="menu"
+                      aria-label="Playback speed options"
+                      className="absolute bottom-full right-0 mb-2 w-28 rounded-[6px] bg-[#FBF6EA] border border-[rgba(74,50,34,0.25)] py-1 z-30 text-left text-[#2B1D13]"
+                    >
+                      {PLAYBACK_RATES.map((rate) => {
+                        const selected = Math.abs(playbackRate - rate) < 0.01;
+                        return (
+                          <button
+                            key={rate}
+                            type="button"
+                            role="menuitemradio"
+                            aria-checked={selected}
+                            onClick={() => handleSelectSpeed(rate)}
+                            className={`w-full px-3 py-2 text-xs font-mono flex items-center justify-between hover:bg-[#EBE0CB] cursor-pointer ${
+                              selected ? 'font-bold text-[#2E5F36]' : 'text-[#2B1D13]'
+                            }`}
+                          >
+                            <span>{rate === 1 ? '1x Normal' : `${rate}x`}</span>
+                            {selected && <Check className="w-3.5 h-3.5 shrink-0" strokeWidth={2.2} />}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+
+                {/* Closed Captions (CC) button & menu */}
+                <div ref={ccMenuRef} className="relative">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCcMenuOpen((prev) => !prev);
+                      setSpeedMenuOpen(false);
+                    }}
+                    aria-label="Subtitles and closed captions"
+                    aria-pressed={Boolean(activeTrack)}
+                    aria-expanded={ccMenuOpen}
+                    aria-haspopup="menu"
+                    className={`h-10 px-2.5 rounded-[6px] border font-mono text-xs font-bold tracking-wide inline-flex items-center justify-center shrink-0 transition-colors cursor-pointer focus-visible:outline-[3px] focus-visible:outline-[#2E5F36] focus-visible:outline-offset-2 ${
+                      activeTrack
+                        ? 'bg-[#2E5F36] border-[#2E5F36] text-[#FBF6EA] hover:bg-[#234A2A]'
+                        : 'portfolio-ctrl-btn border-[rgba(74,50,34,0.2)] bg-[#F4ECDD] text-[#2B1D13] hover:bg-[#EBE0CB]'
+                    }`}
+                  >
+                    <span className={activeTrack ? 'underline underline-offset-2' : ''}>CC</span>
+                  </button>
+
+                  {ccMenuOpen && (
+                    <div
+                      role="menu"
+                      aria-label="Subtitle options"
+                      className="absolute bottom-full right-0 mb-2 w-60 rounded-[6px] bg-[#FBF6EA] border border-[rgba(74,50,34,0.25)] py-1.5 z-30 text-left text-[#2B1D13]"
+                    >
+                      <p className="px-3 py-1 font-mono text-[11px] font-semibold text-[#6B5645] border-b border-[rgba(74,50,34,0.12)]">
+                        Subtitles / CC
+                      </p>
+
+                      <button
+                        type="button"
+                        role="menuitemradio"
+                        aria-checked={activeTrackId === null}
+                        onClick={() => {
+                          setActiveTrackId(null);
+                          setCcMenuOpen(false);
+                        }}
+                        className="w-full px-3 py-2 text-xs font-body flex items-center justify-between hover:bg-[#EBE0CB] cursor-pointer"
+                      >
+                        <span>Off</span>
+                        {activeTrackId === null && (
+                          <Check className="w-3.5 h-3.5 text-[#2E5F36]" strokeWidth={2.2} />
+                        )}
+                      </button>
+
+                      {allTracks.map((track) => {
+                        const selected = activeTrackId === track.id;
+                        return (
+                          <button
+                            key={track.id}
+                            type="button"
+                            role="menuitemradio"
+                            aria-checked={selected}
+                            onClick={() => {
+                              setActiveTrackId(track.id);
+                              setCcMenuOpen(false);
+                            }}
+                            className="w-full px-3 py-2 text-xs font-body flex items-center justify-between gap-2 hover:bg-[#EBE0CB] cursor-pointer"
+                          >
+                            <span className="text-left break-words">{track.label}</span>
+                            {selected && (
+                              <Check className="w-3.5 h-3.5 text-[#2E5F36] shrink-0" strokeWidth={2.2} />
+                            )}
+                          </button>
+                        );
+                      })}
+
+                      {allTracks.length === 0 && (
+                        <p className="px-3 py-2 text-[11px] leading-relaxed text-[#6B5645] border-t border-[rgba(74,50,34,0.12)]">
+                          No published subtitle file is attached to this video yet. Automatic transcription requires a configured speech-to-text backend.
+                        </p>
+                      )}
+
+                      <div className="pt-1 mt-1 border-t border-[rgba(74,50,34,0.12)]">
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            fileInputRef.current?.click();
+                          }}
+                          className="w-full px-3 py-2 text-xs font-body font-medium text-[#7A3216] flex items-center gap-2 hover:bg-[#EBE0CB] cursor-pointer"
+                        >
+                          <Upload className="w-3.5 h-3.5 shrink-0" strokeWidth={2} />
+                          <span>Load local .vtt file</span>
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Fullscreen button */}
+                <button
+                  type="button"
+                  onClick={() => void toggleFullscreen()}
+                  aria-label={isAnyFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
+                  aria-pressed={isAnyFullscreen}
+                  className="portfolio-ctrl-btn w-10 h-10 rounded-[6px] border border-[rgba(74,50,34,0.2)] bg-[#F4ECDD] text-[#2B1D13] hover:bg-[#EBE0CB] inline-flex items-center justify-center shrink-0 transition-colors cursor-pointer focus-visible:outline-[3px] focus-visible:outline-[#2E5F36] focus-visible:outline-offset-2"
                 >
-                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
-                </svg>
-              )}
-            </button>
+                  {isAnyFullscreen ? (
+                    <Minimize className="w-4 h-4" strokeWidth={1.9} />
+                  ) : (
+                    <Maximize className="w-4 h-4" strokeWidth={1.9} />
+                  )}
+                </button>
+              </div>
+            </div>
           </>
         )}
       </div>

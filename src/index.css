@@ -726,3 +726,181 @@
     max-height: calc(100dvh - 48px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   }
 }
+
+/* ═══════════════════════════════════════════════════════════════
+   PORTFOLIO VIDEO PLAYER — FULLSCREEN, VOLUME & SUBTITLE STYLES
+   ═══════════════════════════════════════════════════════════════ */
+.portfolio-player-shell:fullscreen,
+.portfolio-player-shell:-webkit-full-screen,
+.portfolio-player-shell.portfolio-player-fallback-fs {
+  width: 100vw !important;
+  max-width: none !important;
+  height: 100vh;
+  height: 100dvh;
+  background-color: #1C120B;
+  margin: 0 !important;
+  padding:
+    env(safe-area-inset-top)
+    env(safe-area-inset-right)
+    env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+  gap: 0 !important;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-sizing: border-box;
+}
+
+.portfolio-player-shell.portfolio-player-fallback-fs {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+}
+
+.portfolio-player-shell:fullscreen .portfolio-player-frame,
+.portfolio-player-shell:-webkit-full-screen .portfolio-player-frame,
+.portfolio-player-shell.portfolio-player-fallback-fs .portfolio-player-frame {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  aspect-ratio: auto !important;
+  border-radius: 0 !important;
+  border: 0 !important;
+  background-color: #1C120B;
+}
+
+.portfolio-player-shell:fullscreen .portfolio-player-controls,
+.portfolio-player-shell:-webkit-full-screen .portfolio-player-controls,
+.portfolio-player-shell.portfolio-player-fallback-fs .portfolio-player-controls {
+  border-radius: 0 !important;
+  border-left: 0 !important;
+  border-right: 0 !important;
+  border-bottom: 0 !important;
+  background-color: #2B1D13;
+  border-color: rgba(244, 236, 221, 0.16);
+  color: #F4ECDD;
+}
+
+.portfolio-player-shell:fullscreen .portfolio-player-controls .portfolio-ctrl-text,
+.portfolio-player-shell:-webkit-full-screen .portfolio-player-controls .portfolio-ctrl-text,
+.portfolio-player-shell.portfolio-player-fallback-fs .portfolio-player-controls .portfolio-ctrl-text {
+  color: #F4ECDD;
+}
+
+.portfolio-player-shell:fullscreen .portfolio-player-controls .portfolio-ctrl-muted,
+.portfolio-player-shell:-webkit-full-screen .portfolio-player-controls .portfolio-ctrl-muted,
+.portfolio-player-shell.portfolio-player-fallback-fs .portfolio-player-controls .portfolio-ctrl-muted {
+  color: #D9CCB4;
+}
+
+.portfolio-player-shell:fullscreen .portfolio-player-controls .portfolio-ctrl-btn,
+.portfolio-player-shell:-webkit-full-screen .portfolio-player-controls .portfolio-ctrl-btn,
+.portfolio-player-shell.portfolio-player-fallback-fs .portfolio-player-controls .portfolio-ctrl-btn {
+  background-color: #3A271A;
+  color: #F4ECDD;
+  border-color: rgba(244, 236, 221, 0.28);
+}
+
+.portfolio-player-shell:fullscreen .portfolio-player-controls .portfolio-ctrl-btn:hover,
+.portfolio-player-shell:-webkit-full-screen .portfolio-player-controls .portfolio-ctrl-btn:hover,
+.portfolio-player-shell.portfolio-player-fallback-fs .portfolio-player-controls .portfolio-ctrl-btn:hover {
+  background-color: #4A3222;
+}
+
+.portfolio-player-shell:fullscreen .portfolio-subtitle-cue,
+.portfolio-player-shell:-webkit-full-screen .portfolio-subtitle-cue,
+.portfolio-player-shell.portfolio-player-fallback-fs .portfolio-subtitle-cue {
+  font-size: clamp(1rem, 1.8vw, 1.5rem);
+}
+
+.portfolio-subtitle-cue {
+  background-color: rgba(28, 18, 11, 0.86);
+  color: #FBF6EA;
+  font-size: clamp(0.8125rem, 1.4vw, 1rem);
+  line-height: 1.45;
+  padding: 0.3em 0.65em;
+  border-radius: 4px;
+  white-space: pre-line;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.video-volume-input {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 72px;
+  height: 24px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.video-volume-input::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    #2E5F36 0%,
+    #2E5F36 var(--vol-progress, 100%),
+    #C3CDAB var(--vol-progress, 100%),
+    #C3CDAB 100%
+  );
+}
+
+.video-volume-input::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: #C3CDAB;
+}
+
+.video-volume-input::-moz-range-progress {
+  height: 4px;
+  border-radius: 999px;
+  background: #2E5F36;
+}
+
+.video-volume-input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  margin-top: -4px;
+  border-radius: 999px;
+  background: #2E5F36;
+  border: 2px solid #FBF6EA;
+}
+
+.video-volume-input::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: #2E5F36;
+  border: 2px solid #FBF6EA;
+}
+
+.video-volume-input:focus-visible {
+  outline: 2px solid #2E5F36;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.portfolio-player-shell:fullscreen .video-seek-input::-webkit-slider-runnable-track,
+.portfolio-player-shell:-webkit-full-screen .video-seek-input::-webkit-slider-runnable-track,
+.portfolio-player-shell.portfolio-player-fallback-fs .video-seek-input::-webkit-slider-runnable-track {
+  background: linear-gradient(
+    to right,
+    #8FA860 0%,
+    #8FA860 var(--progress, 0%),
+    rgba(244, 236, 221, 0.28) var(--progress, 0%),
+    rgba(244, 236, 221, 0.28) 100%
+  );
+}
+
+.portfolio-player-shell:fullscreen .video-seek-input::-webkit-slider-thumb,
+.portfolio-player-shell:-webkit-full-screen .video-seek-input::-webkit-slider-thumb,
+.portfolio-player-shell.portfolio-player-fallback-fs .video-seek-input::-webkit-slider-thumb {
+  background: #8FA860;
+  border-color: #2B1D13;
+}
+
