@@ -370,12 +370,12 @@ export const LandingPage: React.FC = () => {
         <BannerSection onBannerLoaded={handleBannerLoaded} />
 
         {/* STANDALONE EXPLORE DIRECTORY CTA BUTTON (Placed below banner, outside the image) */}
-        <div className="w-full flex flex-col items-center justify-center pt-8 pb-3 px-4 relative z-10">
+        <div className="w-full flex flex-col items-center justify-center pt-8 pb-3 px-4 relative z-10 motion-reveal">
           <button
             type="button"
             id="explore-directory-btn"
             onClick={() => scrollToDirectory('smooth')}
-            className="game-btn-blue text-base sm:text-lg font-display tracking-wide inline-flex items-center gap-3 px-8 sm:px-10 py-3.5 sm:py-4 cursor-pointer justify-center shadow-[0_6px_0_#14436E,0_12px_24px_rgba(0,0,0,0.35)] hover:scale-105 active:scale-95 transition-transform"
+            className="motion-press game-btn-blue text-base sm:text-lg font-display tracking-wide inline-flex items-center gap-3 px-8 sm:px-10 py-3.5 sm:py-4 cursor-pointer justify-center shadow-[0_6px_0_#14436E,0_12px_24px_rgba(0,0,0,0.35)] hover:scale-105 active:scale-95 transition-transform"
           >
             <span>Explore</span>
             <ArrowDown className="w-5 h-5" strokeWidth={2.5} />
@@ -400,7 +400,7 @@ export const LandingPage: React.FC = () => {
         <section id="directory" ref={directorySectionRef} className="pt-4 pb-12 scroll-mt-[72px] sm:scroll-mt-20">
           <div className="w-full relative">
             {/* Top Plank Banner */}
-            <div className="game-wood-plank mx-auto max-w-sm sm:max-w-md py-2.5 px-6 text-center relative z-20 shadow-[0_5px_0_#2B1302] mb-6">
+            <div className="motion-reveal game-wood-plank mx-auto max-w-sm sm:max-w-md py-2.5 px-6 text-center relative z-20 shadow-[0_5px_0_#2B1302] mb-6">
               <h2
                 className="font-display text-xl sm:text-2xl uppercase tracking-wider text-white"
                 style={{

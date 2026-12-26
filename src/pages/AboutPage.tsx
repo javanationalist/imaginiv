@@ -85,7 +85,7 @@ export const AboutPage: React.FC = () => {
     >
       <div className="max-w-[960px] mx-auto space-y-10 sm:space-y-12 text-left">
         {/* Section 1: Intro & Quiet Coursework Notice */}
-        <section aria-labelledby="about-page-title">
+        <section aria-labelledby="about-page-title" className="motion-reveal">
           <h1
             id="about-page-title"
             className="font-display text-3xl sm:text-4xl lg:text-[2.625rem] font-semibold tracking-tight text-[#2B1D13] leading-[1.15]"
@@ -121,7 +121,7 @@ export const AboutPage: React.FC = () => {
         {/* Section 2: Who We Are */}
         <section
           aria-labelledby="about-who-we-are"
-          className="border-t border-[rgba(74,50,34,0.18)] pt-8 sm:pt-10 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-8 items-baseline"
+          className="motion-reveal border-t border-[rgba(74,50,34,0.18)] pt-8 sm:pt-10 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-8 items-baseline"
         >
           <div className="md:col-span-4">
             <h2
@@ -142,7 +142,7 @@ export const AboutPage: React.FC = () => {
         {/* Section 3: What We Do (Clean Ruled List) */}
         <section
           aria-labelledby="about-what-we-do"
-          className="border-t border-[rgba(74,50,34,0.18)] pt-8 sm:pt-10"
+          className="motion-reveal border-t border-[rgba(74,50,34,0.18)] pt-8 sm:pt-10"
         >
           <h2
             id="about-what-we-do"
@@ -171,7 +171,7 @@ export const AboutPage: React.FC = () => {
         {/* Section 4: Meet the Team */}
         <section
           aria-labelledby="about-meet-the-team"
-          className="border-t border-[rgba(74,50,34,0.18)] pt-8 sm:pt-10 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-8 items-baseline"
+          className="motion-reveal border-t border-[rgba(74,50,34,0.18)] pt-8 sm:pt-10 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-8 items-baseline"
         >
           <div className="md:col-span-4">
             <h2
@@ -206,7 +206,7 @@ export const AboutPage: React.FC = () => {
         {/* Section 5: Academic Disclaimer */}
         <section
           aria-labelledby="about-disclaimer"
-          className="bg-[#EBE0CB] border border-[rgba(74,50,34,0.18)] rounded-[10px] p-5 sm:p-7"
+          className="motion-reveal bg-[#EBE0CB] border border-[rgba(74,50,34,0.18)] rounded-[10px] p-5 sm:p-7"
         >
           <h2
             id="about-disclaimer"
@@ -222,7 +222,7 @@ export const AboutPage: React.FC = () => {
         {/* Section 6: Contact */}
         <section
           aria-labelledby="about-contact"
-          className="border-t border-[rgba(74,50,34,0.18)] pt-8 sm:pt-10 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-8 items-baseline"
+          className="motion-reveal border-t border-[rgba(74,50,34,0.18)] pt-8 sm:pt-10 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-8 items-baseline"
         >
           <div className="md:col-span-4">
             <h2

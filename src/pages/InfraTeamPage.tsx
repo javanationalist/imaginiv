@@ -102,7 +102,7 @@ export const InfraTeamPage: React.FC = () => {
       }
     >
       {/* 1. Left-aligned Editorial Page Information Section */}
-      <div className="text-left max-w-3xl mb-8 sm:mb-10 space-y-2">
+      <div className="text-left max-w-3xl mb-8 sm:mb-10 space-y-2 motion-reveal">
         <h1 className="font-display text-3xl sm:text-4xl text-[#2B1D13] tracking-tight leading-tight">
           {displayTitle}
         </h1>
@@ -171,7 +171,7 @@ export const InfraTeamPage: React.FC = () => {
                     }
                   }}
                   style={{ animationDelay: `${index * 0.05}s` }}
-                  className="group bg-[#FBF6EA] border border-[rgba(74,50,34,0.18)] hover:border-[rgba(74,50,34,0.36)] rounded-[10px] p-4 flex flex-col justify-between transition-all duration-200 hover:-translate-y-[2px] hover:shadow-[0_6px_18px_rgba(43,29,19,0.10)] cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-[#2B1D13] focus-visible:outline-offset-2"
+                  className="motion-card-enter group bg-[#FBF6EA] border border-[rgba(74,50,34,0.18)] hover:border-[rgba(74,50,34,0.36)] rounded-[10px] p-4 flex flex-col justify-between transition-all duration-200 hover:-translate-y-[2px] hover:shadow-[0_6px_18px_rgba(43,29,19,0.10)] cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-[#2B1D13] focus-visible:outline-offset-2"
                 >
                   <div>
                     {/* Photo with consistent 4:5 aspect ratio and subtle warm tone overlay */}

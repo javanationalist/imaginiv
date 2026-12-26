@@ -311,7 +311,7 @@ export const TenCreativePage: React.FC = () => {
           {filteredTenets.map((item) => (
             <article
               key={item.id}
-              className="bg-[#FCF9F3] rounded-xl border border-[#DFD2BD] p-6 sm:p-7 flex flex-col justify-between transition-colors duration-200 hover:border-[#B89F7D]"
+              className="motion-reveal motion-hover-lift bg-[#FCF9F3] rounded-xl border border-[#DFD2BD] p-6 sm:p-7 flex flex-col justify-between transition-colors duration-200 hover:border-[#B89F7D]"
             >
               <div>
                 {/* Top Index Bar */}
@@ -373,7 +373,7 @@ export const TenCreativePage: React.FC = () => {
 
       {/* 5. Comparative Matrix Table */}
       {(activeTab === 'table' || activeTab === 'all') && (
-        <section className="mb-14">
+        <section className="motion-reveal mb-14">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-4">
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#9A3B16] mb-1">
@@ -450,7 +450,7 @@ export const TenCreativePage: React.FC = () => {
       )}
 
       {/* 6. Editorial Colophon */}
-      <footer className="mt-12 pt-8 border-t border-[#DFD2BD] flex flex-col md:flex-row items-start justify-between gap-6 text-xs text-[#593E28]">
+      <footer className="motion-reveal mt-12 pt-8 border-t border-[#DFD2BD] flex flex-col md:flex-row items-start justify-between gap-6 text-xs text-[#593E28]">
         <div className="max-w-xl">
           <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#8A6D53] mb-1.5">
             Abstract

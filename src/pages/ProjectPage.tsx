@@ -203,7 +203,7 @@ export const ProjectPage: React.FC = () => {
           aria-labelledby="project-about-heading"
           className="w-full bg-[#F4ECDD] py-16 sm:py-20 lg:py-24 scroll-mt-20"
         >
-          <div className="max-w-[1160px] mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+          <div className="motion-reveal max-w-[1160px] mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
             <div className="lg:col-span-5">
               <p className="font-body text-xs sm:text-sm font-semibold uppercase tracking-[0.12em] text-[#7A3216]">
                 About IMAGINIV
@@ -252,7 +252,7 @@ export const ProjectPage: React.FC = () => {
           aria-labelledby="project-brand-heading"
           className="w-full bg-[#F4ECDD] py-16 sm:py-20 lg:py-24 scroll-mt-20"
         >
-          <div className="max-w-[1160px] mx-auto px-5 sm:px-8 space-y-10 sm:space-y-12">
+          <div className="motion-reveal max-w-[1160px] mx-auto px-5 sm:px-8 space-y-10 sm:space-y-12">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
               {/* Left: Selected brand + Brand background */}
               <div className="lg:col-span-4 space-y-6">
@@ -347,7 +347,7 @@ export const ProjectPage: React.FC = () => {
             />
           </svg>
 
-          <div className="relative z-10 max-w-[1160px] mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
+          <div className="motion-reveal relative z-10 max-w-[1160px] mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
             {/* Solid forest-green solution card */}
             <div className="lg:col-span-6 bg-[#2E5F36] text-[#F4ECDD] rounded-[24px] p-7 sm:p-9 lg:p-10 flex flex-col justify-center">
               <p className="font-body text-xs sm:text-sm font-semibold uppercase tracking-[0.12em] text-[#F0CF86]">
@@ -399,7 +399,7 @@ export const ProjectPage: React.FC = () => {
           aria-labelledby="project-direction-heading"
           className="w-full bg-[#F4ECDD] py-16 sm:py-20 lg:py-24 scroll-mt-20"
         >
-          <div className="max-w-[1160px] mx-auto px-5 sm:px-8 space-y-10">
+          <div className="motion-reveal max-w-[1160px] mx-auto px-5 sm:px-8 space-y-10">
             <div className="max-w-[65ch]">
               <p className="font-body text-xs sm:text-sm font-semibold uppercase tracking-[0.12em] text-[#7A3216]">
                 Content direction
@@ -491,7 +491,7 @@ export const ProjectPage: React.FC = () => {
           aria-labelledby="project-concept-01-heading"
           className="w-full bg-[#F4ECDD] py-16 sm:py-20 lg:py-24 scroll-mt-20"
         >
-          <div className="max-w-[1160px] mx-auto px-5 sm:px-8 space-y-10 sm:space-y-12">
+          <div className="motion-reveal max-w-[1160px] mx-auto px-5 sm:px-8 space-y-10 sm:space-y-12">
             {/* Heading row */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-end">
               <div className="lg:col-span-6">
@@ -594,7 +594,7 @@ export const ProjectPage: React.FC = () => {
           aria-labelledby="project-concept-02-heading"
           className="w-full bg-[#2B1D13] text-[#F4ECDD] pt-16 sm:pt-20 lg:pt-24 scroll-mt-20"
         >
-          <div className="max-w-[1160px] mx-auto px-5 sm:px-8 pb-16 sm:pb-20 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+          <div className="motion-reveal max-w-[1160px] mx-auto px-5 sm:px-8 pb-16 sm:pb-20 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
             {/* Left copy */}
             <div className="lg:col-span-6 space-y-8">
               <div>
@@ -687,7 +687,7 @@ export const ProjectPage: React.FC = () => {
           aria-labelledby="project-deliverables-heading"
           className="w-full bg-[#F4ECDD] py-16 sm:py-20 lg:py-24 scroll-mt-20"
         >
-          <div className="max-w-[1160px] mx-auto px-5 sm:px-8 space-y-12 sm:space-y-14">
+          <div className="motion-reveal max-w-[1160px] mx-auto px-5 sm:px-8 space-y-12 sm:space-y-14">
             <div className="max-w-[65ch]">
               <p className="font-body text-xs sm:text-sm font-semibold uppercase tracking-[0.12em] text-[#7A3216]">
                 Proposed deliverables
@@ -795,7 +795,7 @@ export const ProjectPage: React.FC = () => {
             background: 'linear-gradient(to bottom, #F0CF86 0%, #F4ECDD 72%)',
           }}
         >
-          <div className="max-w-[1160px] mx-auto px-5 sm:px-8 text-center">
+          <div className="motion-reveal max-w-[1160px] mx-auto px-5 sm:px-8 text-center">
             <h2
               id="project-closing-heading"
               className="font-poster font-normal text-[#7A3216] leading-[0.98] text-[clamp(2.5rem,8vw,6.25rem)]"
@@ -814,7 +814,7 @@ export const ProjectPage: React.FC = () => {
             <div className="mt-7">
               <Link
                 to="/portfolio"
-                className="inline-flex items-center justify-center min-h-[44px] px-7 py-3 rounded-full bg-[#7A3216] hover:bg-[#5E250F] text-[#FBF6EA] font-body text-base font-semibold transition-colors focus-visible:outline-[3px] focus-visible:outline-[#2E5F36] focus-visible:outline-offset-2"
+                className="motion-press inline-flex items-center justify-center min-h-[44px] px-7 py-3 rounded-full bg-[#7A3216] hover:bg-[#5E250F] text-[#FBF6EA] font-body text-base font-semibold transition-colors focus-visible:outline-[3px] focus-visible:outline-[#2E5F36] focus-visible:outline-offset-2"
               >
                 See the videos
               </Link>

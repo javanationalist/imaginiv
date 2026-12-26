@@ -88,7 +88,7 @@ export const ArticleListPage: React.FC = () => {
       />
 
       {/* 2. Search & Filter Bar */}
-      <div className="mb-8 mt-2 flex flex-col sm:flex-row items-center justify-between gap-4 p-3 sm:p-4 rounded-xl bg-[#FBF6EA] border border-[rgba(74,50,34,0.18)]">
+      <div className="motion-reveal mb-8 mt-2 flex flex-col sm:flex-row items-center justify-between gap-4 p-3 sm:p-4 rounded-xl bg-[#FBF6EA] border border-[rgba(74,50,34,0.18)]">
         <div className="relative w-full sm:max-w-md">
           <Search className="w-4 h-4 text-[#6B5645] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
@@ -128,7 +128,7 @@ export const ArticleListPage: React.FC = () => {
           )}
         </div>
       ) : (
-        <div className="space-y-6">
+        <div className="motion-reveal motion-delay-1 space-y-6">
           {/* Featured First Article (when present) */}
           {filteredArticles.length > 0 && (() => {
             const featured = filteredArticles[0];

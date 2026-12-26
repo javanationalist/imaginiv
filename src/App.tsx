@@ -6,6 +6,7 @@
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { MotionConfig, AnimatePresence } from 'motion/react';
 import { ScrollToTop } from './components/common/ScrollToTop';
+import { MotionRevealController } from './components/common/MotionRevealController';
 import { BackToTopButton } from './components/common/BackToTopButton';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
 import { ThemeProvider } from './context/ThemeContext';
@@ -251,6 +252,8 @@ export default function App() {
           <BrowserRouter basename={basename}>
             {/* Scroll position reset on every route transition */}
             <ScrollToTop />
+            {/* Zero-DOM one-time scroll reveal observer */}
+            <MotionRevealController />
 
             <div className="min-h-screen flex flex-col">
               <div className="flex-1 flex flex-col">

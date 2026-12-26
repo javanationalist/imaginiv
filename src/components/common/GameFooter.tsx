@@ -163,7 +163,7 @@ export const GameFooter: React.FC = () => {
             aria-label={isExpanded ? 'Collapse contact information' : 'Expand contact information'}
             title={isExpanded ? 'Hide Contact Info' : 'Show Contact Info'}
             className={`
-              w-10 h-10 rounded-full flex items-center justify-center
+              motion-press w-10 h-10 rounded-full flex items-center justify-center
               border-2 transition-all duration-200 cursor-pointer
               focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD54F] focus-visible:ring-offset-2 focus-visible:ring-offset-[#7E4A20]
               ${
@@ -177,7 +177,7 @@ export const GameFooter: React.FC = () => {
           </button>
         </div>
 
-        <div className="max-w-[1200px] mx-auto flex flex-col items-center justify-center text-center">
+        <div className="max-w-[1200px] mx-auto flex flex-col items-center justify-center text-center motion-reveal">
           {/* Expandable Direct Contact Information Panel */}
           <div
             id="footer-contact-panel"

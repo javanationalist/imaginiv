@@ -904,3 +904,216 @@
   border-color: #2B1D13;
 }
 
+/* ═══════════════════════════════════════════════════════════════
+   IMAGINIV UNIFIED MOTION SYSTEM (ANIMATION-ONLY ENHANCEMENT)
+   GPU-composited transform, opacity, and clip-path only.
+   Static appearance remains identical; zero layout shift.
+   ═══════════════════════════════════════════════════════════════ */
+:root {
+  --motion-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --motion-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --motion-duration-micro: 200ms;
+  --motion-duration-std: 340ms;
+  --motion-duration-reveal: 560ms;
+  --motion-duration-hero: 720ms;
+  --motion-stagger: 70ms;
+}
+
+/* One-time viewport scroll reveals — hidden ONLY when JS sets html.motion-ready */
+html.motion-ready .motion-reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity var(--motion-duration-reveal) var(--motion-ease-out),
+    transform var(--motion-duration-reveal) var(--motion-ease-out);
+}
+
+html.motion-ready .motion-reveal.is-revealed {
+  opacity: 1;
+  transform: none;
+}
+
+/* Opacity-only reveal for ancestors of position:fixed fullscreen video players */
+html.motion-ready .motion-reveal-opacity {
+  opacity: 0;
+  transition: opacity var(--motion-duration-reveal) var(--motion-ease-out);
+}
+
+html.motion-ready .motion-reveal-opacity.is-revealed {
+  opacity: 1;
+}
+
+/* Restrained vertical mask reveal for framed imagery & plates */
+html.motion-ready .motion-reveal-clip {
+  opacity: 0;
+  clip-path: inset(0 0 6% 0);
+  transition:
+    opacity var(--motion-duration-hero) var(--motion-ease-out),
+    clip-path var(--motion-duration-hero) var(--motion-ease-out);
+}
+
+html.motion-ready .motion-reveal-clip.is-revealed {
+  opacity: 1;
+  clip-path: inset(0 0 0 0);
+}
+
+/* Sequential stagger helpers */
+.motion-delay-1 { transition-delay: calc(var(--motion-stagger) * 1); }
+.motion-delay-2 { transition-delay: calc(var(--motion-stagger) * 2); }
+.motion-delay-3 { transition-delay: calc(var(--motion-stagger) * 3); }
+.motion-delay-4 { transition-delay: calc(var(--motion-stagger) * 4); }
+
+/* Keyframe entrance for dynamically loaded cards (respects inline animationDelay) */
+@keyframes motionCardEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.motion-card-enter {
+  animation: motionCardEnter var(--motion-duration-reveal) var(--motion-ease-out) both;
+}
+
+/* Real modal open animations (replaces inert animate-in classes without extra deps) */
+@keyframes editorialBackdropIn {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes editorialDialogIn {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.975);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.motion-backdrop-in {
+  animation: editorialBackdropIn var(--motion-duration-micro) var(--motion-ease-out) both;
+}
+
+.motion-dialog-in {
+  animation: editorialDialogIn var(--motion-duration-std) var(--motion-ease-out) both;
+}
+
+/* Smooth hero banner image settle without altering crop or aspect ratio */
+@keyframes heroImageSettle {
+  0% {
+    transform: scale(1.035);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.motion-hero-image-settle {
+  animation: heroImageSettle var(--motion-duration-hero) var(--motion-ease-out) both;
+}
+
+/* Tactile micro-interactions on existing interactive controls (no visual restyle) */
+.article-card img {
+  transition: transform 420ms var(--motion-ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .article-card {
+    transition:
+      transform var(--motion-duration-micro) var(--motion-ease-out),
+      box-shadow var(--motion-duration-micro) var(--motion-ease-out),
+      border-color var(--motion-duration-micro) var(--motion-ease-out);
+  }
+
+  .article-card:hover {
+    transform: translateY(-2px);
+  }
+
+  .article-card:hover img {
+    transform: scale(1.03);
+  }
+
+  .motion-hover-lift {
+    transition:
+      transform var(--motion-duration-micro) var(--motion-ease-out),
+      border-color var(--motion-duration-micro) var(--motion-ease-out);
+  }
+
+  .motion-hover-lift:hover {
+    transform: translateY(-2px);
+  }
+
+  .motion-nav-link {
+    position: relative;
+  }
+
+  .motion-nav-link::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 4px;
+    height: 1px;
+    background-color: currentColor;
+    opacity: 0.35;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform var(--motion-duration-micro) var(--motion-ease-out);
+    pointer-events: none;
+  }
+
+  .motion-nav-link:not([aria-current='page']):hover::before {
+    transform: scaleX(1);
+  }
+}
+
+.motion-press {
+  transition: transform 140ms var(--motion-ease-out);
+}
+
+.motion-press:active {
+  transform: scale(0.97);
+}
+
+/* Reduced motion: show everything immediately with zero movement */
+@media (prefers-reduced-motion: reduce) {
+  html.motion-ready .motion-reveal,
+  html.motion-ready .motion-reveal-opacity,
+  html.motion-ready .motion-reveal-clip {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+    transition: none !important;
+  }
+
+  .motion-card-enter,
+  .motion-backdrop-in,
+  .motion-dialog-in,
+  .motion-hero-image-settle {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .article-card,
+  .article-card img,
+  .motion-hover-lift,
+  .motion-press,
+  .motion-nav-link::before {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+

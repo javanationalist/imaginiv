@@ -208,7 +208,7 @@ export const MemberDetailModal: React.FC<MemberDetailModalProps> = ({
 
   return createPortal(
     <div
-      className="member-detail-backdrop fixed inset-0 z-[100] flex items-center justify-center bg-[#2B1D13]/40 backdrop-blur-xs overflow-hidden animate-in fade-in duration-200"
+      className="member-detail-backdrop fixed inset-0 z-[100] flex items-center justify-center bg-[#2B1D13]/40 backdrop-blur-xs overflow-hidden motion-backdrop-in"
       onClick={onClose}
       aria-hidden="false"
     >
@@ -219,7 +219,7 @@ export const MemberDetailModal: React.FC<MemberDetailModalProps> = ({
         aria-modal="true"
         aria-label={`Profile: ${member.name || member.role}`}
         onClick={(e) => e.stopPropagation()}
-        className="member-detail-dialog relative bg-[#FBF6EA] border border-[rgba(74,50,34,0.18)] rounded-xl sm:rounded-2xl shadow-[0_24px_60px_rgba(43,29,19,0.25)] overflow-hidden flex flex-col min-h-0 select-text animate-in fade-in zoom-in-95 duration-250 ease-out"
+        className="member-detail-dialog relative bg-[#FBF6EA] border border-[rgba(74,50,34,0.18)] rounded-xl sm:rounded-2xl shadow-[0_24px_60px_rgba(43,29,19,0.25)] overflow-hidden flex flex-col min-h-0 select-text motion-dialog-in"
       >
         {/* Close (X) Button pinned outside scroll area so it stays visible while scrolling */}
         <button
@@ -231,7 +231,7 @@ export const MemberDetailModal: React.FC<MemberDetailModalProps> = ({
           }}
           aria-label="Tutup modal profil"
           title="Tutup (Esc)"
-          className="absolute top-3 right-3 sm:top-4 sm:right-4 z-30 w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-[#FBF6EA]/95 hover:bg-[#F4ECDD] text-[#2B1D13] border border-[rgba(74,50,34,0.18)] shadow-sm flex items-center justify-center cursor-pointer transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-[#2B1D13] focus-visible:outline-offset-2"
+          className="motion-press absolute top-3 right-3 sm:top-4 sm:right-4 z-30 w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-[#FBF6EA]/95 hover:bg-[#F4ECDD] text-[#2B1D13] border border-[rgba(74,50,34,0.18)] shadow-sm flex items-center justify-center cursor-pointer transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-[#2B1D13] focus-visible:outline-offset-2"
         >
           <X className="w-5 h-5" strokeWidth={2} />
         </button>

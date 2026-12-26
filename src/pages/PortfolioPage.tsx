@@ -84,7 +84,7 @@ export const PortfolioPage: React.FC = () => {
         >
           <h1
             id="portfolio-heading"
-            className="font-display font-bold text-[clamp(2.5rem,5vw,4rem)] leading-[1.06] text-[#2B1D13]"
+            className="motion-reveal font-display font-bold text-[clamp(2.5rem,5vw,4rem)] leading-[1.06] text-[#2B1D13]"
           >
             Portfolio
           </h1>
@@ -99,22 +99,22 @@ export const PortfolioPage: React.FC = () => {
           <div className="flex flex-col items-center text-center">
             <h2
               id="cafe-storytelling-title"
-              className="font-display font-bold text-[clamp(2rem,3.6vw,2.75rem)] leading-[1.1] text-[#2B1D13] max-w-[26ch]"
+              className="motion-reveal font-display font-bold text-[clamp(2rem,3.6vw,2.75rem)] leading-[1.1] text-[#2B1D13] max-w-[26ch]"
             >
               Coffee Storytelling
             </h2>
 
-            <p className="mt-4 font-body text-[1.0625rem] leading-[1.6] text-[#2B1D13] max-w-[54ch]">
+            <p className="motion-reveal motion-delay-1 mt-4 font-body text-[1.0625rem] leading-[1.6] text-[#2B1D13] max-w-[54ch]">
               A barista interview presented through voice-over and supported by visuals of the cafe.
             </p>
 
-            <div className="mt-4">
+            <div className="motion-reveal motion-delay-2 mt-4">
               <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-[#EBE0CB] border border-[rgba(122,50,22,0.18)] font-body text-sm font-medium text-[#7A3216]">
                 Portrait 9:16
               </span>
             </div>
 
-            <div className="mt-8 sm:mt-10 w-full flex justify-center">
+            <div className="motion-reveal-opacity motion-delay-2 mt-8 sm:mt-10 w-full flex justify-center">
               <VideoPlayer
                 src={VIDEO_SOURCES.video_1.src}
                 title="Coffee Storytelling"
@@ -144,7 +144,7 @@ export const PortfolioPage: React.FC = () => {
           className="w-full max-w-[1160px] mx-auto px-5 sm:px-8 py-14 sm:py-20 scroll-mt-20"
         >
           <div className="flex flex-col items-center text-center">
-            <div className="w-full flex justify-center">
+            <div className="motion-reveal-opacity w-full flex justify-center">
               <VideoPlayer
                 src={VIDEO_SOURCES.video_2.src}
                 title="Cinematic Coffee Experience"
@@ -155,16 +155,16 @@ export const PortfolioPage: React.FC = () => {
 
             <h2
               id="cinematic-cafe-experience-title"
-              className="mt-8 sm:mt-10 font-display font-bold text-[clamp(2rem,3.6vw,2.75rem)] leading-[1.1] text-[#2B1D13] max-w-[26ch]"
+              className="motion-reveal motion-delay-1 mt-8 sm:mt-10 font-display font-bold text-[clamp(2rem,3.6vw,2.75rem)] leading-[1.1] text-[#2B1D13] max-w-[26ch]"
             >
               Cinematic Coffee Experience
             </h2>
 
-            <p className="mt-4 font-body text-[1.0625rem] leading-[1.6] text-[#2B1D13] max-w-[65ch]">
+            <p className="motion-reveal motion-delay-2 mt-4 font-body text-[1.0625rem] leading-[1.6] text-[#2B1D13] max-w-[65ch]">
               A visual-driven video showcasing the cafe experience through cinematic footage, music, and ambient sound.
             </p>
 
-            <div className="mt-4">
+            <div className="motion-reveal motion-delay-3 mt-4">
               <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-[#EBE0CB] border border-[rgba(46,95,54,0.22)] font-body text-sm font-medium text-[#2E5F36]">
                 Landscape 16:9
               </span>

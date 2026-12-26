@@ -20,12 +20,12 @@ export interface PageTransitionProps {
  * - ENTER_EASE: Custom cubic-bezier easing curve (default: [0.22, 1, 0.36, 1])
  * - EXIT_EASE: Easing curve for exit animation (default: 'easeIn')
  */
-export const ENTER_DURATION = 0.28;
-export const ENTER_Y = 12;
-export const EXIT_DURATION = 0.18;
-export const EXIT_Y = -8;
+export const ENTER_DURATION = 0.34;
+export const ENTER_Y = 10;
+export const EXIT_DURATION = 0.2;
+export const EXIT_Y = -6;
 export const ENTER_EASE = [0.22, 1, 0.36, 1] as const;
-export const EXIT_EASE = 'easeIn' as const;
+export const EXIT_EASE = [0.4, 0, 1, 1] as const;
 
 export const PageTransition: React.FC<PageTransitionProps> = ({
   children,

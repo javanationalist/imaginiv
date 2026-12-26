@@ -34,11 +34,11 @@ export const Modal: React.FC<ModalProps> = ({ isOpen, onClose, title, children }
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 editorial-modal-backdrop animate-in fade-in duration-150"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 editorial-modal-backdrop motion-backdrop-in"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-xl bg-[#FCF9F3] border border-[#DFD2BD] rounded-2xl shadow-[0_24px_60px_rgba(20,11,5,0.32)] overflow-hidden animate-in zoom-in-95 duration-200 relative"
+        className="w-full max-w-xl bg-[#FCF9F3] border border-[#DFD2BD] rounded-2xl shadow-[0_24px_60px_rgba(20,11,5,0.32)] overflow-hidden motion-dialog-in relative"
         role="dialog"
         aria-modal="true"
         aria-label={title}
@@ -53,7 +53,7 @@ export const Modal: React.FC<ModalProps> = ({ isOpen, onClose, title, children }
             type="button"
             onClick={onClose}
             aria-label="Close dialog"
-            className="w-8 h-8 rounded-full border border-[#DFD2BD] bg-white hover:bg-[#F0E7D6] text-[#593E28] hover:text-[#1F130A] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+            className="motion-press w-8 h-8 rounded-full border border-[#DFD2BD] bg-white hover:bg-[#F0E7D6] text-[#593E28] hover:text-[#1F130A] flex items-center justify-center transition-colors cursor-pointer shrink-0"
           >
             <X className="w-4 h-4" strokeWidth={2} />
           </button>

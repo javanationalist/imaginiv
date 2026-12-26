@@ -424,7 +424,7 @@ export const LatestArticlesSection: React.FC<LatestArticlesSectionProps> = ({
       className="pt-6 sm:pt-8 pb-8 sm:pb-12"
     >
       {/* Editorial Section Masthead */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 sm:pb-5 mb-6 border-b border-[rgba(74,50,34,0.18)]">
+      <div className="motion-reveal flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 sm:pb-5 mb-6 border-b border-[rgba(74,50,34,0.18)]">
         <div>
           <h2
             id="latest-articles-heading"
@@ -439,7 +439,7 @@ export const LatestArticlesSection: React.FC<LatestArticlesSectionProps> = ({
 
         <Link
           to="/article"
-          className="px-4 py-2 rounded-lg bg-[#FBF6EA] border border-[rgba(74,50,34,0.18)] hover:bg-[#F4ECDD] text-[#2B1D13] text-xs sm:text-sm font-semibold inline-flex items-center gap-2 self-start sm:self-auto shrink-0 transition-colors"
+          className="motion-press px-4 py-2 rounded-lg bg-[#FBF6EA] border border-[rgba(74,50,34,0.18)] hover:bg-[#F4ECDD] text-[#2B1D13] text-xs sm:text-sm font-semibold inline-flex items-center gap-2 self-start sm:self-auto shrink-0 transition-colors"
         >
           <span>View All Articles</span>
           <ArrowRight className="w-4 h-4 stroke-[2.2]" />
@@ -483,7 +483,7 @@ export const LatestArticlesSection: React.FC<LatestArticlesSectionProps> = ({
       ) : articles.length === 1 ? (
         <FeaturedStoryCard article={featuredArticle} solo />
       ) : (
-        <div className="space-y-5 sm:space-y-6">
+        <div className="space-y-5 sm:space-y-6 motion-reveal motion-delay-1">
           {/* Top Lead Newsroom Row: Featured Story + up to 2 Secondary Stories */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-stretch">
             <div className="lg:col-span-7 flex">

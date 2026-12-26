@@ -150,7 +150,7 @@ export const Header: React.FC = () => {
                   aria-current={isActive ? 'page' : undefined}
                   onClick={() => handleNavClick(link.route)}
                   className={`
-                    relative py-1 font-body text-sm font-medium tracking-normal whitespace-nowrap min-h-[44px] inline-flex items-center transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-[#2B1D13] focus-visible:outline-offset-2 rounded
+                    motion-nav-link relative py-1 font-body text-sm font-medium tracking-normal whitespace-nowrap min-h-[44px] inline-flex items-center transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-[#2B1D13] focus-visible:outline-offset-2 rounded
                     ${isActive
                       ? 'text-[#2B1D13] font-semibold after:absolute after:bottom-1 after:left-0 after:right-0 after:h-[2px] after:bg-[#D9772F] after:rounded-full'
                       : 'text-[#6B5645] hover:text-[#2B1D13]'}
@@ -170,7 +170,7 @@ export const Header: React.FC = () => {
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileMenuOpen}
-            className="w-10 h-10 rounded-full flex items-center justify-center border border-[rgba(74,50,34,0.18)] bg-[#FBF6EA] text-[#2B1D13] hover:bg-[#F4ECDD] transition-colors focus-visible:outline-2 focus-visible:outline-[#2B1D13] cursor-pointer"
+            className="motion-press w-10 h-10 rounded-full flex items-center justify-center border border-[rgba(74,50,34,0.18)] bg-[#FBF6EA] text-[#2B1D13] hover:bg-[#F4ECDD] transition-colors focus-visible:outline-2 focus-visible:outline-[#2B1D13] cursor-pointer"
           >
             {mobileMenuOpen ? <X className="w-5 h-5" strokeWidth={2} /> : <Menu className="w-5 h-5" strokeWidth={2} />}
           </button>
@@ -201,7 +201,7 @@ export const Header: React.FC = () => {
               initial={{ x: '100%' }}
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
-              transition={{ type: 'spring', damping: 28, stiffness: 260 }}
+              transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
               className="fixed top-0 right-0 bottom-0 w-[310px] sm:w-[350px] max-w-[88vw] h-full z-[60] bg-[#FBF6EA] text-[#2B1D13] flex flex-col border-l border-[rgba(74,50,34,0.18)] shadow-[0_24px_60px_rgba(43,29,19,0.25)] overflow-hidden xl:hidden"
             >
               {/* Drawer Header */}
@@ -218,7 +218,7 @@ export const Header: React.FC = () => {
                   type="button"
                   onClick={() => setMobileMenuOpen(false)}
                   aria-label="Close navigation menu"
-                  className="w-9 h-9 rounded-full flex items-center justify-center border border-[rgba(74,50,34,0.18)] bg-[#FBF6EA] text-[#2B1D13] hover:bg-[#F4ECDD] transition-colors focus-visible:outline-2 focus-visible:outline-[#2B1D13] cursor-pointer"
+                  className="motion-press w-9 h-9 rounded-full flex items-center justify-center border border-[rgba(74,50,34,0.18)] bg-[#FBF6EA] text-[#2B1D13] hover:bg-[#F4ECDD] transition-colors focus-visible:outline-2 focus-visible:outline-[#2B1D13] cursor-pointer"
                 >
                   <X className="w-4 h-4" strokeWidth={2} />
                 </button>
