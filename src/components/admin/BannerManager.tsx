@@ -20,6 +20,7 @@ import {
   Maximize2
 } from 'lucide-react';
 import { BannerItem } from '../../types';
+import { SmartImage } from '../common/SmartImage';
 import { 
   bannersService, 
   MAX_BANNERS_LIMIT, 
@@ -315,7 +316,7 @@ export const BannerManager: React.FC = () => {
 
                   {filePreviewUrl ? (
                     <div className="relative w-full aspect-video overflow-hidden rounded-lg border-2 border-[#2F8FE0] bg-[#1F1004] group shadow-inner">
-                      <img
+                      <SmartImage
                         src={filePreviewUrl}
                         alt="Selected background preview"
                         className="w-full h-full object-contain object-center"
@@ -456,9 +457,10 @@ export const BannerManager: React.FC = () => {
                 >
                   {/* Polaroid Wood Photo Header with 16:9 Widescreen Ratio */}
                   <div className="relative w-full aspect-video bg-[#1F1004] overflow-hidden group">
-                    <img
+                    <SmartImage
                       src={banner.image_url}
                       alt={`Banner #${index + 1}`}
+                      allowRetry
                       className="w-full h-full object-contain object-center group-hover:scale-105 transition-transform duration-300"
                     />
 
@@ -611,7 +613,7 @@ export const BannerManager: React.FC = () => {
 
             {/* Mock Dedicated Banner Section with 16:9 Aspect Ratio */}
             <div className="relative w-full aspect-video rounded-xl overflow-hidden border-2 border-[#542E10] shadow-sm bg-[#1F1004]">
-              <img
+              <SmartImage
                 src={currentPreviewBanner.image_url}
                 alt="Banner preview"
                 className="w-full h-full object-contain object-center"
@@ -653,9 +655,10 @@ export const BannerManager: React.FC = () => {
 
             {bannerToDelete.image_url && (
               <div className="w-full aspect-video rounded-xl overflow-hidden border-2 border-[#542E10] shadow-sm bg-[#1F1004]">
-                <img
+                <SmartImage
                   src={bannerToDelete.image_url}
                   alt="Background preview"
+                  errorVariant="compact"
                   className="w-full h-full object-contain object-center"
                 />
               </div>

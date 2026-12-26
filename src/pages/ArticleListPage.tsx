@@ -16,6 +16,7 @@ import {
 import { ArticleShell } from '../components/article/ArticleShell';
 import { PageTitle } from '../components/common/PageTitle';
 import { ArticleItem } from '../types';
+import { SmartImage } from '../components/common/SmartImage';
 import { articlesService } from '../services/articlesService';
 import { ArticleListSkeleton } from '../components/articles/ArticleSkeleton';
 
@@ -142,11 +143,12 @@ export const ArticleListPage: React.FC = () => {
                 <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
                   <div className="lg:col-span-7 relative bg-[#2A1608] overflow-hidden min-h-[240px] sm:min-h-[300px]">
                     {hasCover ? (
-                      <img
+                      <SmartImage
                         src={featured.cover_image_url!}
                         alt={featured.title}
                         className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
                         loading="eager"
+                        allowRetry
                       />
                     ) : (
                       <div className="w-full h-full flex flex-col items-center justify-center p-8 bg-[#EBE0CB] text-[#6B5645]">
@@ -210,11 +212,12 @@ export const ArticleListPage: React.FC = () => {
                       {/* Article Cover Image Container */}
                       <div className="relative w-full aspect-[16/10] bg-[#2A1608] overflow-hidden">
                         {hasCover ? (
-                          <img
+                          <SmartImage
                             src={article.cover_image_url!}
                             alt={article.title}
                             className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
                             loading="lazy"
+                            allowRetry
                           />
                         ) : (
                           <div className="w-full h-full flex flex-col items-center justify-center bg-[#EBE0CB] text-[#6B5645]">

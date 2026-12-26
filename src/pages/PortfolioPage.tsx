@@ -3,21 +3,21 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Header } from '../components/common/Header';
 import { VideoPlayer } from '../components/portfolio/VideoPlayer';
 import { SubtitleTrack } from '../utils/vttUtils';
+import { PortfolioProjectRecord } from '../types';
+import {
+  buildSubtitleTracksForProject,
+  DEFAULT_PORTFOLIO_PROJECTS,
+  portfolioService,
+  resolveEffectiveVideoUrl,
+} from '../services/portfolioService';
 
 /**
- * Portfolio video sources.
- *
- * video_1 (Coffee Storytelling) uses the permanent public Supabase Storage URL.
- * NOTE: The "portfolio" bucket in Supabase project yjrdbggomigcotijziqf must have
- * "Public bucket" enabled in Storage settings for /object/public/ to serve the MP4.
- *
- * video_2 (Cinematic Coffee Experience) is intentionally preserved verbatim because
- * its existing signed URL currently streams HTTP 206 Partial Content (expires 2031-12-18).
+ * Portfolio video sources (retained export for backwards compatibility).
  */
 export const VIDEO_SOURCES = {
   /**
@@ -51,6 +51,10 @@ export const useFetchPortfolio = () => {
 };
 
 export const PortfolioPage: React.FC = () => {
+  const [projects, setProjects] = useState<PortfolioProjectRecord[]>(() => [
+    ...DEFAULT_PORTFOLIO_PROJECTS,
+  ]);
+
   useEffect(() => {
     const previousTitle = document.title;
     document.title = 'Portfolio | IMAGINIV';
@@ -72,6 +76,18 @@ export const PortfolioPage: React.FC = () => {
     };
   }, []);
 
+  useEffect(() => {
+    let active = true;
+    portfolioService.getPublishedProjects().then((res) => {
+      if (active && res.items.length > 0) {
+        setProjects(res.items);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   return (
     <div className="flex-1 flex flex-col bg-[#F4ECDD] text-[#2B1D13] pt-14 sm:pt-16 overflow-x-clip">
       <Header />
@@ -90,99 +106,113 @@ export const PortfolioPage: React.FC = () => {
           </h1>
         </section>
 
-        {/* Entry 1: Coffee Storytelling (Portrait 9:16) — Order: title, description, format chip, video, read concept link */}
-        <section
-          id="cafe-storytelling"
-          aria-labelledby="cafe-storytelling-title"
-          className="w-full max-w-[1160px] mx-auto px-5 sm:px-8 py-14 sm:py-20 border-b border-[rgba(122,50,22,0.18)] scroll-mt-20"
-        >
-          <div className="flex flex-col items-center text-center">
+        {projects.map((project, index) => {
+          const isLast = index === projects.length - 1;
+          const isVideoFirst = project.layout_variant === 'video-first';
+          const videoSrc = resolveEffectiveVideoUrl(project);
+          const subtitleTracks = buildSubtitleTracksForProject(project);
+          const isAccentGreen = isVideoFirst;
+          const titleId = `${project.url_hash}-title`;
+
+          const titleBlock = (
             <h2
-              id="cafe-storytelling-title"
-              className="motion-reveal font-display font-bold text-[clamp(2rem,3.6vw,2.75rem)] leading-[1.1] text-[#2B1D13] max-w-[26ch]"
+              id={titleId}
+              className={`motion-reveal ${isVideoFirst ? 'motion-delay-1 mt-8 sm:mt-10' : ''} font-display font-bold text-[clamp(2rem,3.6vw,2.75rem)] leading-[1.1] text-[#2B1D13] max-w-[26ch]`}
             >
-              Coffee Storytelling
+              {project.project_name}
             </h2>
+          );
 
-            <p className="motion-reveal motion-delay-1 mt-4 font-body text-[1.0625rem] leading-[1.6] text-[#2B1D13] max-w-[54ch]">
-              A barista interview presented through voice-over and supported by visuals of the cafe.
+          const descriptionBlock = (
+            <p
+              className={`motion-reveal ${isVideoFirst ? 'motion-delay-2' : 'motion-delay-1'} mt-4 font-body text-[1.0625rem] leading-[1.6] text-[#2B1D13] ${isVideoFirst ? 'max-w-[65ch]' : 'max-w-[54ch]'}`}
+            >
+              {project.description}
             </p>
+          );
 
-            <div className="motion-reveal motion-delay-2 mt-4">
-              <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-[#EBE0CB] border border-[rgba(122,50,22,0.18)] font-body text-sm font-medium text-[#7A3216]">
-                Portrait 9:16
+          const aspectChip = project.aspect_label ? (
+            <div className={`motion-reveal ${isVideoFirst ? 'motion-delay-3' : 'motion-delay-2'} mt-4`}>
+              <span
+                className={`inline-flex items-center px-3.5 py-1 rounded-full bg-[#EBE0CB] font-body text-sm font-medium ${
+                  isAccentGreen
+                    ? 'border border-[rgba(46,95,54,0.22)] text-[#2E5F36]'
+                    : 'border border-[rgba(122,50,22,0.18)] text-[#7A3216]'
+                }`}
+              >
+                {project.aspect_label}
               </span>
             </div>
+          ) : null;
 
-            <div className="motion-reveal-opacity motion-delay-2 mt-8 sm:mt-10 w-full flex justify-center">
+          const playerBlock = (
+            <div
+              className={`motion-reveal-opacity ${isVideoFirst ? '' : 'motion-delay-2 mt-8 sm:mt-10'} w-full flex justify-center`}
+            >
               <VideoPlayer
-                src={VIDEO_SOURCES.video_1.src}
-                title="Coffee Storytelling"
-                expectedRatio={VIDEO_SOURCES.video_1.expected_ratio}
-                subtitleTracks={VIDEO_SOURCES.video_1.subtitleTracks}
+                src={videoSrc}
+                title={project.project_name}
+                expectedRatio={project.expected_ratio}
+                subtitleTracks={subtitleTracks}
+                projectHash={project.url_hash}
+                posterUrl={project.poster_url || undefined}
               />
             </div>
+          );
 
+          const conceptBlock = project.concept_link ? (
             <div className="mt-6">
               <Link
-                to="/project#concept-01"
-                className="inline-flex items-center gap-2 min-h-[44px] font-body text-[1.0625rem] font-semibold text-[#7A3216] underline underline-offset-4 hover:text-[#2B1D13] transition-colors focus-visible:outline-[3px] focus-visible:outline-[#2E5F36] focus-visible:outline-offset-2 rounded"
+                to={project.concept_link}
+                className={`inline-flex items-center gap-2 min-h-[44px] font-body text-[1.0625rem] font-semibold underline underline-offset-4 hover:text-[#2B1D13] transition-colors focus-visible:outline-[3px] focus-visible:outline-[#2E5F36] focus-visible:outline-offset-2 rounded ${
+                  isAccentGreen ? 'text-[#2E5F36]' : 'text-[#7A3216]'
+                }`}
               >
                 <span>Read the concept</span>
                 <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                  <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                  <path
+                    d="M3 8h10M9 4l4 4-4 4"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
                 </svg>
               </Link>
             </div>
-          </div>
-        </section>
+          ) : null;
 
-        {/* Entry 2: Cinematic Coffee Experience (Landscape 16:9) — Order: video, title, description, format chip, read concept link */}
-        <section
-          id="cinematic-cafe-experience"
-          aria-labelledby="cinematic-cafe-experience-title"
-          className="w-full max-w-[1160px] mx-auto px-5 sm:px-8 py-14 sm:py-20 scroll-mt-20"
-        >
-          <div className="flex flex-col items-center text-center">
-            <div className="motion-reveal-opacity w-full flex justify-center">
-              <VideoPlayer
-                src={VIDEO_SOURCES.video_2.src}
-                title="Cinematic Coffee Experience"
-                expectedRatio={VIDEO_SOURCES.video_2.expected_ratio}
-                subtitleTracks={VIDEO_SOURCES.video_2.subtitleTracks}
-              />
-            </div>
-
-            <h2
-              id="cinematic-cafe-experience-title"
-              className="motion-reveal motion-delay-1 mt-8 sm:mt-10 font-display font-bold text-[clamp(2rem,3.6vw,2.75rem)] leading-[1.1] text-[#2B1D13] max-w-[26ch]"
+          return (
+            <section
+              key={project.id}
+              id={project.url_hash}
+              aria-labelledby={titleId}
+              className={`w-full max-w-[1160px] mx-auto px-5 sm:px-8 py-14 sm:py-20 ${
+                !isLast ? 'border-b border-[rgba(122,50,22,0.18)]' : ''
+              } scroll-mt-20`}
             >
-              Cinematic Coffee Experience
-            </h2>
-
-            <p className="motion-reveal motion-delay-2 mt-4 font-body text-[1.0625rem] leading-[1.6] text-[#2B1D13] max-w-[65ch]">
-              A visual-driven video showcasing the cafe experience through cinematic footage, music, and ambient sound.
-            </p>
-
-            <div className="motion-reveal motion-delay-3 mt-4">
-              <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-[#EBE0CB] border border-[rgba(46,95,54,0.22)] font-body text-sm font-medium text-[#2E5F36]">
-                Landscape 16:9
-              </span>
-            </div>
-
-            <div className="mt-6">
-              <Link
-                to="/project#concept-02"
-                className="inline-flex items-center gap-2 min-h-[44px] font-body text-[1.0625rem] font-semibold text-[#2E5F36] underline underline-offset-4 hover:text-[#2B1D13] transition-colors focus-visible:outline-[3px] focus-visible:outline-[#2E5F36] focus-visible:outline-offset-2 rounded"
-              >
-                <span>Read the concept</span>
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                  <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </Link>
-            </div>
-          </div>
-        </section>
+              <div className="flex flex-col items-center text-center">
+                {isVideoFirst ? (
+                  <>
+                    {playerBlock}
+                    {titleBlock}
+                    {descriptionBlock}
+                    {aspectChip}
+                    {conceptBlock}
+                  </>
+                ) : (
+                  <>
+                    {titleBlock}
+                    {descriptionBlock}
+                    {aspectChip}
+                    {playerBlock}
+                    {conceptBlock}
+                  </>
+                )}
+              </div>
+            </section>
+          );
+        })}
 
         {/* Footer note */}
         <div className="w-full max-w-[1160px] mx-auto px-5 sm:px-8 pb-12 pt-4">
@@ -194,3 +224,4 @@ export const PortfolioPage: React.FC = () => {
     </div>
   );
 };
+

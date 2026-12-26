@@ -4,6 +4,7 @@
  */
 
 import React, { useState, useEffect, useRef, useCallback, useImperativeHandle, forwardRef } from 'react';
+import { SmartImage } from '../common/SmartImage';
 import {
   Image as ImageIcon,
   Check,
@@ -535,13 +536,11 @@ export const ArticleContentEditor = forwardRef<ArticleContentEditorRef, ArticleC
                 {activeImage.image_url && (
                   <div className="pt-1 flex items-center gap-2.5 bg-white/60 p-2 rounded-xl border border-[#D6BC90]">
                     <div className="w-12 h-12 rounded-lg overflow-hidden border border-[#D6BC90] bg-[#FAF2DF] shrink-0">
-                      <img
+                      <SmartImage
                         src={activeImage.image_url}
                         alt=""
+                        errorVariant="compact"
                         className="w-full h-full object-cover"
-                        onError={(e) => {
-                          e.currentTarget.style.display = 'none';
-                        }}
                       />
                     </div>
                     <div className="min-w-0 flex-1">
@@ -720,13 +719,11 @@ export const ArticleContentEditor = forwardRef<ArticleContentEditorRef, ArticleC
                       {imgData.image_url && (
                         <div className="flex items-center gap-2 pt-1 border-t border-[#D6BC90]/40">
                           <div className="w-8 h-8 rounded overflow-hidden border border-[#D6BC90] bg-[#FAF2DF] shrink-0">
-                            <img
+                            <SmartImage
                               src={imgData.image_url}
                               alt=""
+                              errorVariant="compact"
                               className="w-full h-full object-cover"
-                              onError={(e) => {
-                                e.currentTarget.style.display = 'none';
-                              }}
                             />
                           </div>
                           <span className="text-[10px] text-[#2A7513] font-semibold truncate">

@@ -7,6 +7,7 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { X, ExternalLink } from 'lucide-react';
 import { ImaginersMember } from '../../types';
+import { SmartImage } from '../common/SmartImage';
 import { formatSocialHref } from './SocialIcon';
 import { soundManager } from '../../services/soundService';
 
@@ -242,11 +243,12 @@ export const MemberDetailModal: React.FC<MemberDetailModalProps> = ({
           <div className="w-full md:w-1/2 aspect-[4/5] md:min-h-0 md:max-h-full relative bg-[#EBE0CB] overflow-hidden shrink-0">
             {photoUrl ? (
               <>
-                <img
+                <SmartImage
                   src={photoUrl}
                   alt={member.name || member.role}
                   className="w-full h-full object-cover object-center block pointer-events-none"
                   loading="eager"
+                  allowRetry
                 />
                 <div className="absolute inset-0 bg-[#F4ECDD] mix-blend-multiply opacity-10 pointer-events-none" />
               </>

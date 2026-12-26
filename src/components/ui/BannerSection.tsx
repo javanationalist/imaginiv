@@ -7,6 +7,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { BannerItem } from '../../types';
 import { bannersService } from '../../services/bannersService';
+import { SmartImage } from '../common/SmartImage';
 
 export interface BannerSectionProps {
   autoRotateInterval?: number; // default 7000ms (7s)
@@ -123,11 +124,13 @@ export const BannerSection: React.FC<BannerSectionProps> = ({
             transition={{ duration: 1.2, ease: 'easeInOut' }}
             className="absolute inset-0 w-full h-full p-0 m-0"
           >
-            <img
+            <SmartImage
               src={currentBanner.image_url}
               alt={currentBanner.caption || 'Imaginiv Banner'}
               className="w-full h-full object-cover object-top p-0 m-0 motion-hero-image-settle"
+              wrapperClassName="w-full h-full"
               loading="eager"
+              showErrorLabel={false}
               onLoad={() => {
                 onBannerLoaded?.();
               }}

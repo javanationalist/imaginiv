@@ -10,6 +10,7 @@ import { ArticleItem } from '../../types';
 import { articlesService } from '../../services/articlesService';
 import { isSafeImageUrl } from '../../utils/articleImageUtils';
 import { extractArticlePlainExcerpt, formatArticleDate } from '../../utils/articleExcerpt';
+import { SmartImage } from '../common/SmartImage';
 
 export interface LatestArticlesSectionProps {
   onLayoutChange?: () => void;
@@ -36,14 +37,14 @@ const ArticleCover: React.FC<ArticleCoverProps> = ({
   );
 
   return (
-    <div className={`relative w-full overflow-hidden bg-[#2A1608] ${className}`}>
+    <div className={`relative w-full overflow-hidden bg-[#EFE6D5] ${className}`}>
       {canRenderImage ? (
-        <img
+        <SmartImage
           src={trimmedUrl}
           alt={title}
           loading={priority ? 'eager' : 'lazy'}
-          decoding="async"
-          onError={() => setFailedUrl(trimmedUrl)}
+          allowRetry
+          onLoadError={() => setFailedUrl(null)}
           className="w-full h-full object-cover"
         />
       ) : (

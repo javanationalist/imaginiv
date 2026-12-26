@@ -4,6 +4,7 @@
  */
 
 import React, { useState, useEffect, useRef } from 'react';
+import { SmartImage } from '../common/SmartImage';
 import { 
   Plus, 
   Edit3, 
@@ -408,9 +409,10 @@ export const ArticleManager: React.FC = () => {
                     {/* Cover Thumbnail */}
                     <div className="w-20 h-16 sm:w-24 sm:h-18 rounded-xl overflow-hidden border-2 border-[#542E10] shadow-xs shrink-0 bg-[#2A1608]">
                       {art.cover_image_url ? (
-                        <img
+                        <SmartImage
                           src={art.cover_image_url}
                           alt={art.title}
+                          errorVariant="compact"
                           className="w-full h-full object-cover"
                         />
                       ) : (
@@ -803,9 +805,10 @@ export const ArticleManager: React.FC = () => {
 
                   {coverPreviewUrl ? (
                     <div className="w-full h-32 rounded-lg overflow-hidden relative">
-                      <img
+                      <SmartImage
                         src={coverPreviewUrl}
                         alt="Cover Preview"
+                        allowRetry
                         className="w-full h-full object-cover"
                       />
                       <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center text-white text-xs font-bold transition-opacity">

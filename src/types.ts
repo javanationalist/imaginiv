@@ -240,3 +240,39 @@ export interface SocialImpactContent {
     partnership_note: string;
   };
 }
+
+export type PortfolioSubtitleStatus = 'available' | 'unavailable' | 'checking' | 'error';
+export type PortfolioPlaybackStatus = 'playable' | 'unavailable' | 'checking' | 'unknown';
+export type PortfolioLayoutVariant = 'text-first' | 'video-first';
+
+export interface PortfolioProjectRecord {
+  id: string;
+  project_name: string;
+  section_name: string;
+  url_hash: string;
+  description: string;
+  video_file_label: string;
+  video_url: string;
+  storage_bucket: string;
+  storage_object_path: string;
+  expected_ratio: string;
+  aspect_label: string;
+  concept_link: string;
+  video_duration_seconds: number | null;
+  video_format: string;
+  subtitle_file_name: string | null;
+  subtitle_storage_path: string | null;
+  subtitle_url: string | null;
+  subtitle_language: string;
+  subtitle_format: string;
+  subtitle_status: PortfolioSubtitleStatus;
+  poster_url: string | null;
+  poster_storage_path: string | null;
+  playback_status: PortfolioPlaybackStatus;
+  display_order: number;
+  is_visible: boolean;
+  layout_variant: PortfolioLayoutVariant;
+  created_at?: string;
+  updated_at?: string;
+}
+

@@ -38,6 +38,7 @@ import { BannerManager } from '../components/admin/BannerManager';
 import { ArticleManager } from '../components/admin/ArticleManager';
 import { TheImaginersManager } from '../components/admin/TheImaginersManager';
 import { SocialImpactManager } from '../components/admin/SocialImpactManager';
+import { PortfolioManager } from '../components/admin/PortfolioManager';
 
 type CMSTab = 'visibility' | 'banners' | 'articles' | 'social_impact' | 'projects' | 'portfolio' | 'team' | 'being_creative' | 'ethics' | 'inclusivity';
 
@@ -581,8 +582,15 @@ export const AdminDashboardPage: React.FC = () => {
                     </div>
                   )}
 
+                  {/* TAB 6: PORTFOLIO MANAGEMENT */}
+                  {activeTab === 'portfolio' && (
+                    <div className="my-6">
+                      <PortfolioManager />
+                    </div>
+                  )}
+
                   {/* OTHER TABS: GENERAL CMS STANDBY */}
-                  {activeTab !== 'visibility' && activeTab !== 'banners' && activeTab !== 'articles' && activeTab !== 'team' && activeTab !== 'social_impact' && (
+                  {activeTab !== 'visibility' && activeTab !== 'banners' && activeTab !== 'articles' && activeTab !== 'team' && activeTab !== 'social_impact' && activeTab !== 'portfolio' && (
                     <div className="my-8 p-6 sm:p-10 rounded-xl bg-[#FAF2DF] border-2 border-[#D6BC90] text-center">
                       <div className="w-14 h-14 mx-auto rounded-xl bg-gradient-to-b from-[#FFF8EC] to-[#EADBBD] border border-[#5D2B03] flex items-center justify-center text-[#8B5226] mb-3 shadow-xs">
                         <Database className="w-7 h-7" />

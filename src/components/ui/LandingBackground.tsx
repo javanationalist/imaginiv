@@ -7,6 +7,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { BannerItem } from '../../types';
 import { bannersService } from '../../services/bannersService';
+import { SmartImage } from '../common/SmartImage';
 import { ForestBackdrop } from '../common/VillageArtwork';
 
 export interface LandingBackgroundProps {
@@ -110,9 +111,11 @@ export const LandingBackground: React.FC<LandingBackgroundProps> = ({
             transition={{ duration: 1.4, ease: 'easeInOut' }}
             className="absolute inset-0 w-full h-full"
           >
-            <img
+            <SmartImage
               src={currentBanner.image_url}
               alt=""
+              suppressErrorGraphic
+              skeletonClassName="bg-[#231206]"
               className="w-full h-full object-cover object-center scale-[1.02] filter transition-transform duration-10000"
               style={{
                 // Prevent layout shift and ensure full coverage

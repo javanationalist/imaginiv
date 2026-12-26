@@ -8,6 +8,7 @@ import { Users, ArrowRight } from 'lucide-react';
 import { PageShell } from '../components/common/PageShell';
 import { PageTitle } from '../components/common/PageTitle';
 import { ImaginersPageData, ImaginersMember } from '../types';
+import { SmartImage } from '../components/common/SmartImage';
 import { imaginersService } from '../services/imaginersService';
 import { SocialIcon, formatSocialHref } from '../components/imaginers/SocialIcon';
 import { MemberDetailModal } from '../components/imaginers/MemberDetailModal';
@@ -178,11 +179,12 @@ export const InfraTeamPage: React.FC = () => {
                     <div className="relative w-full aspect-[4/5] rounded-[8px] overflow-hidden bg-[#EBE0CB] mb-3.5">
                       {photoUrl ? (
                         <>
-                          <img
+                          <SmartImage
                             src={photoUrl}
                             alt={member.name || member.role}
                             className="w-full h-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.02]"
                             loading="lazy"
+                            allowRetry
                           />
                           {/* Warm tone multiply filter (8-10% multiply overlay of #F4ECDD for photographic cohesion) */}
                           <div className="absolute inset-0 bg-[#F4ECDD] mix-blend-multiply opacity-10 pointer-events-none" />

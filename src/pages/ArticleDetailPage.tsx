@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { ArticleShell } from '../components/article/ArticleShell';
 import { ArticleItem } from '../types';
+import { SmartImage } from '../components/common/SmartImage';
 import { articlesService } from '../services/articlesService';
 import { authService } from '../services/authService';
 import { MarkdownContent } from '../components/ui/MarkdownContent';
@@ -229,10 +230,13 @@ export const ArticleDetailPage: React.FC = () => {
 
           {/* Hero Cover Image */}
           {article.cover_image_url && (
-            <div className="mb-10 rounded-2xl overflow-hidden border border-[rgba(74,50,34,0.18)] shadow-[0_6px_18px_rgba(43,29,19,0.08)] bg-[#2A1608]">
-              <img
+            <div className="mb-10 rounded-2xl overflow-hidden border border-[rgba(74,50,34,0.18)] shadow-[0_6px_18px_rgba(43,29,19,0.08)] bg-[#EFE6D5]">
+              <SmartImage
                 src={article.cover_image_url}
                 alt={article.title}
+                loading="eager"
+                errorVariant="inline"
+                allowRetry
                 className="w-full max-h-[500px] object-cover object-center"
               />
             </div>

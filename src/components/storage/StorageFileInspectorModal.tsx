@@ -4,6 +4,7 @@
  */
 
 import React, { useEffect, useRef, useState } from 'react';
+import { SmartImage } from '../common/SmartImage';
 import {
   AlertTriangle,
   ArrowRightLeft,
@@ -386,17 +387,18 @@ export const StorageFileInspectorModal: React.FC<StorageFileInspectorModalProps>
               {/* Preview Frame */}
               <div className="rounded-xl border border-[#DFD2BD] bg-[#F3ECE0] p-4 flex flex-col items-center justify-center min-h-[180px]">
                 {entry.isImage && activePreviewUrl && !previewLoadFailed ? (
-                  <img
+                  <SmartImage
                     src={activePreviewUrl}
                     alt={entry.name}
+                    allowRetry
+                    wrapperClassName="w-full h-64 rounded"
                     onLoad={(e) => {
                       const img = e.currentTarget;
                       if (img.naturalWidth && img.naturalHeight) {
                         setDimensions({ width: img.naturalWidth, height: img.naturalHeight });
                       }
                     }}
-                    onError={() => setPreviewLoadFailed(true)}
-                    className="max-h-64 w-auto max-w-full h-auto object-contain rounded border border-[#DFD2BD]/70 bg-white/70"
+                    className="w-full h-full object-contain rounded border border-[#DFD2BD]/70 bg-white/70"
                   />
                 ) : entry.isImage && !isPublicBucket && !activePreviewUrl ? (
                   <div className="text-center space-y-2 py-4">

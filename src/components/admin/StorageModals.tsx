@@ -4,6 +4,7 @@
  */
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { SmartImage } from '../common/SmartImage';
 import {
   X,
   Upload,
@@ -839,11 +840,12 @@ export const StorageFileDetailsModal: React.FC<StorageFileDetailsModalProps> = (
           {/* Preview Box */}
           <div className="rounded-xl border border-[#D6BC90] bg-[#F5EBD6] p-3 flex flex-col items-center justify-center min-h-[160px] max-h-[280px] overflow-hidden">
             {entry.isImage && displayPreviewUrl && !previewLoadFailed ? (
-              <img
+              <SmartImage
                 src={displayPreviewUrl}
                 alt={entry.name}
-                onError={() => setPreviewLoadFailed(true)}
-                className="max-h-[250px] w-auto max-w-full object-contain rounded-lg"
+                allowRetry
+                wrapperClassName="w-full h-[250px] rounded-lg"
+                className="w-full h-full object-contain rounded-lg"
               />
             ) : (
               <div className="py-6 text-center text-[#6B492B]">

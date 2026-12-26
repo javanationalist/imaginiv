@@ -4,6 +4,7 @@
  */
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { SmartImage } from '../components/common/SmartImage';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
@@ -1262,17 +1263,13 @@ export const StorageManagerPage: React.FC = () => {
                                     title={`Inspect ${file.name}`}
                                   >
                                     {file.isImage && thumbUrl && !isBroken ? (
-                                      <img
+                                      <SmartImage
                                         src={thumbUrl}
                                         alt={file.name}
                                         loading="lazy"
-                                        onError={() =>
-                                          setBrokenThumbPaths((prev) => ({
-                                            ...prev,
-                                            [file.fullPath]: true,
-                                          }))
-                                        }
-                                        className="max-h-full max-w-full w-auto h-auto object-contain rounded"
+                                        errorVariant="compact"
+                                        wrapperClassName="w-full h-full rounded"
+                                        className="w-full h-full object-contain rounded"
                                       />
                                     ) : (
                                       <div className="flex flex-col items-center justify-center gap-1.5 text-[#7E6248]">
@@ -1404,17 +1401,12 @@ export const StorageManagerPage: React.FC = () => {
                                       className="w-11 h-11 rounded-lg bg-[#EFE8DC] border border-[#DFD2BD] flex items-center justify-center shrink-0 overflow-hidden cursor-pointer"
                                     >
                                       {file.isImage && thumbUrl && !isBroken ? (
-                                        <img
+                                        <SmartImage
                                           src={thumbUrl}
                                           alt={file.name}
                                           loading="lazy"
-                                          onError={() =>
-                                            setBrokenThumbPaths((prev) => ({
-                                              ...prev,
-                                              [file.fullPath]: true,
-                                            }))
-                                          }
-                                          className="max-w-full max-h-full w-auto h-auto object-contain"
+                                          errorVariant="compact"
+                                          className="w-full h-full object-contain"
                                         />
                                       ) : file.isImage ? (
                                         <ImageIcon className="w-4 h-4 text-[#9A3B16]" />

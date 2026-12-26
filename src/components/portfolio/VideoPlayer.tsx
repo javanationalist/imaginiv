@@ -18,8 +18,10 @@ import {
   AlertCircle,
   ChevronDown,
   ChevronUp,
+  Link2,
 } from 'lucide-react';
 import { authService } from '../../services/authService';
+import { getPortfolioShareUrl, isSafePublicShareUrl } from '../../utils/urlUtils';
 import {
   buildVideoDiagnosticReport,
   getVisitorErrorMessage,
@@ -39,6 +41,10 @@ export interface VideoPlayerProps {
   title: string;
   expectedRatio: string;
   subtitleTracks?: readonly SubtitleTrack[];
+  projectHash?: string;
+  shareUrl?: string;
+  posterUrl?: string;
+  onDurationResolved?: (durationSeconds: number) => void;
 }
 
 const SINGLE_PLAY_EVENT = 'imaginiv:portfolio-video-play';
@@ -91,17 +97,41 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   title,
   expectedRatio,
   subtitleTracks = [],
+  projectHash,
+  shareUrl,
+  posterUrl,
+  onDurationResolved,
 }) => {
   const instanceId = useId();
   const shellRef = useRef<HTMLDivElement | null>(null);
+  const frameRef = useRef<HTMLDivElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const speedMenuRef = useRef<HTMLDivElement | null>(null);
   const ccMenuRef = useRef<HTMLDivElement | null>(null);
+  const contextMenuRef = useRef<HTMLDivElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const copyNoticeTimerRef = useRef<number | null>(null);
 
   const isSeekingRef = useRef(false);
   const isLoadedRef = useRef(false);
   const createdBlobUrlsRef = useRef<string[]>([]);
+
+  // Custom right-click context menu state (download deterrence)
+  const [contextMenuPos, setContextMenuPos] = useState<{ x: number; y: number } | null>(null);
+  const [copyLinkNotice, setCopyLinkNotice] = useState<string | null>(null);
+
+  const resolvedShareUrl = useMemo(() => {
+    if (shareUrl && isSafePublicShareUrl(shareUrl)) {
+      return shareUrl.trim();
+    }
+    const safeHash =
+      projectHash?.trim().replace(/^#+/, '') ||
+      title
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+    return getPortfolioShareUrl(safeHash);
+  }, [shareUrl, projectHash, title]);
 
   // Playback & loading state
   const [isLoaded, setIsLoaded] = useState(false);
@@ -168,11 +198,14 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
     };
   }, []);
 
-  // Revoke any object URLs created for uploaded or fetched WebVTT blobs on unmount
+  // Revoke any object URLs and clear copy toast timer on unmount
   useEffect(() => {
     return () => {
       createdBlobUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
       createdBlobUrlsRef.current = [];
+      if (copyNoticeTimerRef.current !== null) {
+        window.clearTimeout(copyNoticeTimerRef.current);
+      }
     };
   }, []);
 
@@ -305,6 +338,43 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
     };
   }, [isFallbackFullscreen]);
 
+  // Close custom context menu on outside click, Escape, scroll, resize, or navigation
+  useEffect(() => {
+    if (!contextMenuPos) return;
+
+    const closeMenu = () => setContextMenuPos(null);
+
+    const handlePointerDown = (e: PointerEvent) => {
+      if (contextMenuRef.current && !contextMenuRef.current.contains(e.target as Node)) {
+        closeMenu();
+      }
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        closeMenu();
+      }
+    };
+
+    document.addEventListener('pointerdown', handlePointerDown, true);
+    document.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('scroll', closeMenu, { passive: true, capture: true });
+    window.addEventListener('resize', closeMenu);
+    window.addEventListener('popstate', closeMenu);
+    window.addEventListener('hashchange', closeMenu);
+    window.addEventListener('blur', closeMenu);
+
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown, true);
+      document.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('scroll', closeMenu, true);
+      window.removeEventListener('resize', closeMenu);
+      window.removeEventListener('popstate', closeMenu);
+      window.removeEventListener('hashchange', closeMenu);
+      window.removeEventListener('blur', closeMenu);
+    };
+  }, [contextMenuPos]);
+
   // Close speed / CC popovers on outside click or Escape
   useEffect(() => {
     if (!speedMenuOpen && !ccMenuOpen) return;
@@ -343,6 +413,9 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
       setHasMetadata(true);
       if (Number.isFinite(video.duration)) {
         setDuration(video.duration);
+        if (video.duration > 0) {
+          onDurationResolved?.(video.duration);
+        }
       }
       if (video.videoWidth > 0 && video.videoHeight > 0) {
         setAspectRatio(`${video.videoWidth} / ${video.videoHeight}`);
@@ -500,7 +573,79 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
       window.removeEventListener('pointerup', handleWindowPointerEnd);
       window.removeEventListener('pointercancel', handleWindowPointerEnd);
     };
-  }, [instanceId, src, title]);
+  }, [instanceId, src, title, onDurationResolved]);
+
+  const showCopyToast = useCallback((message: string) => {
+    setCopyLinkNotice(message);
+    if (copyNoticeTimerRef.current !== null) {
+      window.clearTimeout(copyNoticeTimerRef.current);
+    }
+    copyNoticeTimerRef.current = window.setTimeout(() => {
+      setCopyLinkNotice(null);
+      copyNoticeTimerRef.current = null;
+    }, 2600);
+  }, []);
+
+  const handleVideoContextMenu = useCallback(
+    (event: React.MouseEvent<HTMLElement>) => {
+      // Suppress native browser video context menu (hides built-in Download Video option)
+      event.preventDefault();
+      event.stopPropagation();
+
+      // Do not interfere with mobile touch long-press gestures
+      const nativeEvent = event.nativeEvent as MouseEvent & { pointerType?: string };
+      if (nativeEvent.pointerType === 'touch') {
+        return;
+      }
+
+      const frame = frameRef.current;
+      if (!frame) return;
+
+      const rect = frame.getBoundingClientRect();
+      const menuWidth = 196;
+      const menuHeight = 46;
+      const padding = 8;
+
+      const rawX = event.clientX - rect.left;
+      const rawY = event.clientY - rect.top;
+      const clampedX = Math.max(padding, Math.min(rawX, Math.max(padding, rect.width - menuWidth - padding)));
+      const clampedY = Math.max(padding, Math.min(rawY, Math.max(padding, rect.height - menuHeight - padding)));
+
+      setSpeedMenuOpen(false);
+      setCcMenuOpen(false);
+      setContextMenuPos({ x: clampedX, y: clampedY });
+    },
+    []
+  );
+
+  const handleCopyPortfolioLink = useCallback(async () => {
+    setContextMenuPos(null);
+
+    // Extra safety guard: never copy a Supabase Storage URL or signed token
+    if (!isSafePublicShareUrl(resolvedShareUrl)) {
+      showCopyToast('Unable to copy project link.');
+      return;
+    }
+
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        await navigator.clipboard.writeText(resolvedShareUrl);
+      } else {
+        const tempInput = document.createElement('textarea');
+        tempInput.value = resolvedShareUrl;
+        tempInput.setAttribute('readonly', '');
+        tempInput.style.position = 'fixed';
+        tempInput.style.opacity = '0';
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempInput);
+      }
+      showCopyToast('Portfolio page link copied');
+    } catch {
+      showCopyToast('Unable to copy link. Please copy the page address.');
+    }
+  }, [resolvedShareUrl, showCopyToast]);
 
   const togglePlay = useCallback(() => {
     const video = videoRef.current;
@@ -776,6 +921,8 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
 
       {/* Video Frame */}
       <div
+        ref={frameRef}
+        onContextMenu={handleVideoContextMenu}
         className={`portfolio-player-frame relative rounded-[10px] overflow-hidden bg-[#2B1D13] border border-[rgba(74,50,34,0.22)] w-full ${
           isPortrait ? 'mx-auto' : ''
         }`}
@@ -793,11 +940,14 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
         <video
           ref={videoRef}
           src={src}
+          poster={posterUrl || undefined}
           preload="metadata"
+          controlsList="nodownload"
           playsInline
           muted
           aria-label={title}
           onClick={togglePlay}
+          onContextMenu={handleVideoContextMenu}
           className={`w-full h-full object-contain block bg-[#1C120B] cursor-pointer ${
             hasError ? 'invisible' : 'visible'
           }`}
@@ -813,6 +963,44 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
             />
           )}
         </video>
+
+        {/* Custom right-click context menu (single action: Copy Link Address) */}
+        {contextMenuPos && (
+          <div
+            ref={contextMenuRef}
+            role="menu"
+            aria-label="Video link options"
+            onContextMenu={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+            }}
+            style={{ left: `${contextMenuPos.x}px`, top: `${contextMenuPos.y}px` }}
+            className="absolute z-40 w-[196px] rounded-[8px] bg-[#FBF6EA] border border-[rgba(43,29,19,0.22)] shadow-[0_10px_28px_rgba(28,18,11,0.32)] py-1 text-left"
+          >
+            <button
+              type="button"
+              role="menuitem"
+              autoFocus
+              onClick={() => void handleCopyPortfolioLink()}
+              className="w-full px-3 py-2.5 text-xs font-body font-semibold text-[#2B1D13] hover:bg-[#EBE0CB] flex items-center gap-2.5 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#2E5F36] focus-visible:outline-inset"
+            >
+              <Link2 className="w-3.5 h-3.5 text-[#7A3216] shrink-0" strokeWidth={2} />
+              <span>Copy Link Address</span>
+            </button>
+          </div>
+        )}
+
+        {/* Confirmation notice after copying Portfolio project link */}
+        {copyLinkNotice && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 z-40 px-3 py-1.5 rounded-[6px] bg-[#1C120B]/92 border border-[#F0CF86]/40 text-[#FBF6EA] font-body text-xs font-medium inline-flex items-center gap-1.5 shadow-md whitespace-nowrap"
+          >
+            <Check className="w-3.5 h-3.5 text-[#8FA860] shrink-0" strokeWidth={2.2} />
+            <span>{copyLinkNotice}</span>
+          </div>
+        )}
 
         {/* Initial loading skeleton */}
         {showSkeleton && (

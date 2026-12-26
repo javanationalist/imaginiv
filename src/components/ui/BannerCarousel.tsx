@@ -14,6 +14,7 @@ import {
   ArrowDown,
 } from 'lucide-react';
 import { BannerItem } from '../../types';
+import { SmartImage } from '../common/SmartImage';
 import { bannersService } from '../../services/bannersService';
 import { VillageAtelierIllustration } from '../common/VillageArtwork';
 
@@ -236,7 +237,7 @@ export const BannerCarousel: React.FC<BannerCarouselProps> = ({
             exit="exit"
             className="absolute inset-0 w-full h-full"
           >
-            <img
+            <SmartImage
               src={currentBanner.image_url}
               alt={altText}
               className="w-full h-full object-cover object-top md:object-contain md:object-center"

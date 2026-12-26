@@ -1116,4 +1116,100 @@ html.motion-ready .motion-reveal-clip.is-revealed {
   }
 }
 
+/* ═══════════════════════════════════════════════════════════════
+   GLOBAL IMAGE LOADING SKELETON & ANIMATED CLOUD ERROR STATE
+   Warm cream editorial aesthetic; lightweight GPU-composited CSS.
+   ═══════════════════════════════════════════════════════════════ */
+@keyframes smartImageShimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.smart-image-skeleton {
+  background-color: #EFE6D5;
+  overflow: hidden;
+}
+
+.smart-image-skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 18%,
+    rgba(251, 246, 234, 0.72) 50%,
+    transparent 82%
+  );
+  animation: smartImageShimmer 1.45s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes smartCloudFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes smartCloudDrop {
+  0%, 100% {
+    opacity: 0.25;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 0.85;
+    transform: translateY(3px);
+  }
+}
+
+@keyframes smartCloudShadow {
+  0%, 100% {
+    transform: scaleX(1);
+    opacity: 0.65;
+  }
+  50% {
+    transform: scaleX(0.92);
+    opacity: 0.45;
+  }
+}
+
+.smart-cloud-float {
+  animation: smartCloudFloat 3.6s ease-in-out infinite;
+}
+
+.smart-cloud-shadow {
+  transform-origin: center;
+  animation: smartCloudShadow 3.6s ease-in-out infinite;
+}
+
+.smart-cloud-drop {
+  animation: smartCloudDrop 2.4s ease-in-out infinite;
+}
+
+.smart-cloud-drop-delay {
+  animation-delay: 0.55s;
+}
+
+.smart-cloud-drop-delay-2 {
+  animation-delay: 1.1s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .smart-image-skeleton::after {
+    animation: none !important;
+    display: none !important;
+  }
+  .smart-cloud-float,
+  .smart-cloud-shadow,
+  .smart-cloud-drop {
+    animation: none !important;
+  }
+}
+
 

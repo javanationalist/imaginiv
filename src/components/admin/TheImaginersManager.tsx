@@ -4,6 +4,7 @@
  */
 
 import React, { useState, useEffect, useRef } from 'react';
+import { SmartImage } from '../common/SmartImage';
 import { 
   Users, 
   Upload, 
@@ -725,9 +726,10 @@ export const TheImaginersManager: React.FC = () => {
               <div className="md:col-span-4 flex flex-col items-center">
                 <div className="w-full max-w-[200px] aspect-[3/4] rounded-xl overflow-hidden border-2 border-[#542E10] bg-[#1F1004] shadow-md relative flex items-center justify-center">
                   {previewUrl ? (
-                    <img
+                    <SmartImage
                       src={previewUrl}
                       alt="Pratinjau Foto Anggota"
+                      allowRetry
                       className="w-full h-full object-cover object-center"
                     />
                   ) : (
@@ -1011,9 +1013,10 @@ export const TheImaginersManager: React.FC = () => {
                     {/* 3:4 Aspect Photo thumbnail */}
                     <div className="w-12 sm:w-14 aspect-[3/4] rounded-lg overflow-hidden border border-[#542E10] bg-[#1F1004] shrink-0 shadow-xs">
                       {photoUrl ? (
-                        <img
+                        <SmartImage
                           src={photoUrl}
                           alt={member.name || member.role}
+                          errorVariant="compact"
                           className="w-full h-full object-cover object-center"
                         />
                       ) : (

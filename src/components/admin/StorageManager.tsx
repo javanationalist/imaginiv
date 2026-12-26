@@ -4,6 +4,7 @@
  */
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { SmartImage } from '../common/SmartImage';
 import {
   Folder,
   FileText,
@@ -917,14 +918,13 @@ export const StorageManager: React.FC = () => {
                           {entry.isImage &&
                           entry.previewUrl &&
                           !brokenPreviewPaths.has(entry.fullPath) ? (
-                            <img
+                            <SmartImage
                               src={entry.previewUrl}
                               alt={entry.name}
                               loading="lazy"
-                              onError={() =>
-                                setBrokenPreviewPaths((prev) => new Set(prev).add(entry.fullPath))
-                              }
-                              className="max-h-full max-w-full w-auto h-auto object-contain rounded"
+                              errorVariant="compact"
+                              wrapperClassName="w-full h-full rounded"
+                              className="w-full h-full object-contain rounded"
                             />
                           ) : (
                             <div className="flex flex-col items-center justify-center text-[#7C471E]">
@@ -1070,13 +1070,11 @@ export const StorageManager: React.FC = () => {
                           {entry.isImage &&
                           entry.previewUrl &&
                           !brokenPreviewPaths.has(entry.fullPath) ? (
-                            <img
+                            <SmartImage
                               src={entry.previewUrl}
                               alt={entry.name}
                               loading="lazy"
-                              onError={() =>
-                                setBrokenPreviewPaths((prev) => new Set(prev).add(entry.fullPath))
-                              }
+                              errorVariant="compact"
                               className="w-full h-full object-contain"
                             />
                           ) : (

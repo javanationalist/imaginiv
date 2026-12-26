@@ -5,6 +5,7 @@
 
 import React from 'react';
 import { parseArticleContent, ArticleInlineImageData, normalizePlaceholder } from '../../utils/articleImageUtils';
+import { SmartImage } from '../common/SmartImage';
 
 interface MarkdownContentProps {
   content: string;
@@ -19,11 +20,13 @@ interface MarkdownContentProps {
 export const ArticleInlineFigure: React.FC<{ url: string; title?: string }> = ({ url, title }) => {
   return (
     <figure className="my-6 sm:my-8 flex flex-col items-center w-full">
-      <div className="w-full max-w-full overflow-hidden rounded-xl border border-[rgba(74,50,34,0.18)] bg-[#EBE0CB]">
-        <img
+      <div className="w-full max-w-full overflow-hidden rounded-xl border border-[rgba(74,50,34,0.18)] bg-[#EFE6D5]">
+        <SmartImage
           src={url}
           alt={title || 'Article illustration'}
           loading="lazy"
+          errorVariant="inline"
+          allowRetry
           className="w-full h-auto max-h-[560px] object-cover sm:object-contain mx-auto block"
           style={{ maxWidth: '100%' }}
         />
