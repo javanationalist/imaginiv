@@ -749,6 +749,45 @@ export const PortfolioManager: React.FC = () => {
                   />
                 </label>
 
+                <label className="block space-y-1">
+                  <span className="text-[11px] font-bold text-[#5C3210]">Expected Frame Ratio</span>
+                  <input
+                    type="text"
+                    value={draft.expected_ratio}
+                    onChange={(e) => updateDraft('expected_ratio', e.target.value)}
+                    placeholder="e.g. 9 / 16 or 16 / 9"
+                    className="w-full px-3 py-2 rounded-lg border border-[#CBB38B] bg-white text-xs font-mono text-[#2B1D13] focus:outline-none focus:ring-2 focus:ring-[#2E5F36]"
+                  />
+                </label>
+
+                <label className="block space-y-1">
+                  <span className="text-[11px] font-bold text-[#5C3210]">Concept Link Path</span>
+                  <input
+                    type="text"
+                    value={draft.concept_link}
+                    onChange={(e) => updateDraft('concept_link', e.target.value)}
+                    placeholder="/project#concept-01"
+                    className="w-full px-3 py-2 rounded-lg border border-[#CBB38B] bg-white text-xs font-mono text-[#2B1D13] focus:outline-none focus:ring-2 focus:ring-[#2E5F36]"
+                  />
+                </label>
+
+                <label className="sm:col-span-2 block space-y-1">
+                  <span className="text-[11px] font-bold text-[#5C3210]">Layout Variant</span>
+                  <select
+                    value={draft.layout_variant}
+                    onChange={(e) =>
+                      updateDraft(
+                        'layout_variant',
+                        e.target.value === 'video-first' ? 'video-first' : 'text-first'
+                      )
+                    }
+                    className="w-full px-3 py-2 rounded-lg border border-[#CBB38B] bg-white text-sm text-[#2B1D13] focus:outline-none focus:ring-2 focus:ring-[#2E5F36]"
+                  >
+                    <option value="text-first">Text first, then video</option>
+                    <option value="video-first">Video first, then text</option>
+                  </select>
+                </label>
+
                 <label className="sm:col-span-2 block space-y-1">
                   <span className="text-[11px] font-bold text-[#5C3210]">Project Description</span>
                   <textarea
